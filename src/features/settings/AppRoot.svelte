@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import AuthGate from '$src/app/AuthGate.svelte';
+  import GreetingSplash from '$src/app/GreetingSplash.svelte';
   import { attachWindowLifecycle } from '$src/app/windowLifecycle';
   import { lyricsPlausibleDuration } from '$src/features/lyrics/lyricAdapter';
   import { ipcInvoke, ipcListen, isTauriRuntime } from '$src/lib/ipc';
@@ -16,6 +17,28 @@
   import { attachWaveHotkeys } from '$src/ui/app_shell/waveHotkeys';
   import { artworkPalette } from './artworkPalette.svelte';
   import { syncThemeDocument } from './themeController.svelte';
+
+  // The greeting splash shows only on the first launch of the app.
+  const GREETING_SEEN_KEY = 'melofy.greeting.seen.v1';
+
+  function readGreetingSeen(): boolean {
+    try {
+      return localStorage.getItem(GREETING_SEEN_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  let greetingSeen = $state(readGreetingSeen());
+
+  function finishGreeting() {
+    try {
+      localStorage.setItem(GREETING_SEEN_KEY, '1');
+    } catch {
+      // Storage can be blocked; the app still opens for this session.
+    }
+    greetingSeen = true;
+  }
 
   interface BackendYtConnection {
     accountId?: string;
@@ -251,6 +274,10 @@
   });
 </script>
 
-<AuthGate>
-  <AppShell />
-</AuthGate>
+{#if greetingSeen}
+  <AuthGate>
+    <AppShell />
+  </AuthGate>
+{:else}
+  <GreetingSplash onContinue={finishGreeting} />
+{/if}

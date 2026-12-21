@@ -49,6 +49,7 @@
   import { waveSmoothScroll } from '$src/ui/theme/smoothScroll';
   import BranchSwitcher from './BranchSwitcher.svelte';
   import CommandPalette from './CommandPalette.svelte';
+  import DeveloperCreditPopup from '$src/ui/components/DeveloperCreditPopup.svelte';
   import CustomAppHost from './CustomAppHost.svelte';
   import TitleBar from './TitleBar.svelte';
   import WaveResizeArea from './WaveResizeArea.svelte';
@@ -362,6 +363,7 @@
 {/if}
 
 <CommandPalette />
+<DeveloperCreditPopup />
 <ContextMenu />
 <InfobarHost />
 
