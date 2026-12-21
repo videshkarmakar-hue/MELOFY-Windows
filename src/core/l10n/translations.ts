@@ -12,6 +12,8 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     navJam: 'Jam',
     navStore: 'Store',
     navStats: 'Stats',
+    navAppInfo: 'App Info',
+    navDeveloperCredit: 'Developer Credit',
     navSettings: 'Settings',
     settingsGeneral: 'General',
     settingsIntegrations: 'Integrations',
@@ -89,6 +91,8 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     navPodcasts: 'Podcasts',
     navJam: 'Jam',
     navStats: 'Estadísticas',
+    navAppInfo: 'Info de la app',
+    navDeveloperCredit: 'Créditos del desarrollador',
     navSettings: 'Ajustes',
   },
   ja: {
@@ -103,6 +107,8 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
     navPodcasts: 'ポッドキャスト',
     navJam: 'ジャム',
     navStats: '統計',
+    navAppInfo: 'アプリ情報',
+    navDeveloperCredit: '開発クレジット',
     navSettings: '設定',
   },
 };

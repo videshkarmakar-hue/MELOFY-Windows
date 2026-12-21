@@ -23,23 +23,25 @@
   let { name, size = 15, class: className = '' }: Props = $props();
 </script>
 
-<svg
-  width={size}
-  height={size}
-  viewBox="0 0 24 24"
-  fill="none"
-  class="shrink-0 {className}"
-  aria-hidden="true"
->
-  {#if name === 'melofy'}
-    <path
-      d="M3 13.5C5.2 13.5 5.8 7 8 7C10.2 7 10.6 17 12.8 17C15 17 15.6 9.5 17.8 9.5C19.5 9.5 20.1 13.5 21 13.5"
-      stroke="currentColor"
-      stroke-width="2.2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-  {:else if name === 'youtube'}
+{#if name === 'melofy'}
+  <img
+    src="/melofy-logo.png"
+    width={size}
+    height={size}
+    alt="MELOFY"
+    class="shrink-0 {className}"
+    draggable="false"
+  />
+{:else}
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    class="shrink-0 {className}"
+    aria-hidden="true"
+  >
+    {#if name === 'youtube'}
     <circle cx="12" cy="12" r="9.5" stroke="#ff3b5c" stroke-width="1.8" />
     <polygon points="10,8.5 16,12 10,15.5" fill="#ff3b5c" />
   {:else if name === 'spotify'}
@@ -61,5 +63,6 @@
   {:else}
     <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8" />
     <circle cx="12" cy="12" r="3" fill="currentColor" />
-  {/if}
-</svg>
+    {/if}
+  </svg>
+{/if}

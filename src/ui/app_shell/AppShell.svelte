@@ -9,6 +9,8 @@
   const loadSettingsPage = once(() => import('$src/ui/settings/SettingsPage.svelte'));
   const loadStatsPage = once(() => import('$src/ui/stats/StatsPage.svelte'));
   const loadStorePage = once(() => import('$src/ui/store/StorePage.svelte'));
+  const loadAppInfoPage = once(() => import('$src/ui/misc/AppInfoPage.svelte'));
+  const loadDeveloperCreditPage = once(() => import('$src/ui/misc/DeveloperCreditPage.svelte'));
   import { windowState } from '$src/app/window.svelte';
   import OutputPathSheet from '$src/features/audio_output/OutputPathSheet.svelte';
   import EqualizerPanel from '$src/features/equalizer/EqualizerPanel.svelte';
@@ -102,6 +104,8 @@
           router.path !== '/history' &&
           router.path !== '/jam' &&
           router.path !== '/store' &&
+          router.path !== '/app-info' &&
+          router.path !== '/developer-credit' &&
           router.path !== '/stats' &&
           !router.matches('/settings') &&
           router.path !== '/support' &&
@@ -287,6 +291,10 @@
               {#await loadJamPage() then { default: JamPage }}<JamPage />{/await}
             {:else if router.path === '/store'}
               {#await loadStorePage() then { default: StorePage }}<StorePage />{/await}
+            {:else if router.path === '/app-info'}
+              {#await loadAppInfoPage() then { default: AppInfoPage }}<AppInfoPage />{/await}
+            {:else if router.path === '/developer-credit'}
+              {#await loadDeveloperCreditPage() then { default: DeveloperCreditPage }}<DeveloperCreditPage />{/await}
             {:else if router.path === '/stats'}
               {#await loadStatsPage() then { default: StatsPage }}<StatsPage />{/await}
             {:else if router.matches('/settings')}

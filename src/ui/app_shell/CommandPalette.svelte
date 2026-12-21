@@ -115,6 +115,8 @@
     { label: 'Open Equalizer', icon: 'eq', action: () => windowState.toggleRightPanel('eq') },
     { label: 'Open Audio Output', icon: 'speaker', action: () => windowState.toggleRightPanel('output') },
     { label: 'Open Plugins & Themes', icon: 'store', action: () => router.navigate('/store') },
+    { label: 'Open App Info', icon: 'info', action: () => router.navigate('/app-info') },
+    { label: 'Open Developer Credit', icon: 'contact', action: () => router.navigate('/developer-credit') },
     { label: 'Open Queue', icon: 'queue', action: () => windowState.toggleRightPanel('queue') },
     { label: 'Toggle Play / Pause', icon: 'play', action: () => playerStore.togglePlay() },
     { label: 'Next Track', icon: 'next', action: () => playerStore.next() },

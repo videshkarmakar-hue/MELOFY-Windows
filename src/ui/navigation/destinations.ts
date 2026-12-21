@@ -6,10 +6,11 @@ export interface NavDestination {
   labelKey: string;
   fallbackLabel: string;
   icon: WaveIconName;
-  group: 'listen' | 'collection' | 'offline' | 'system';
+  group: 'top' | 'listen' | 'collection' | 'offline' | 'system';
 }
 
 export const NAV_DESTINATIONS: NavDestination[] = [
+  { id: 'developer-credit', route: '/developer-credit', labelKey: 'navDeveloperCredit', fallbackLabel: 'Developer Credit', icon: 'contact', group: 'top' },
   { id: 'home', route: '/home', labelKey: 'navHome', fallbackLabel: 'Home', icon: 'home', group: 'listen' },
   { id: 'stats', route: '/stats', labelKey: 'navStats', fallbackLabel: 'Stats', icon: 'stats', group: 'listen' },
   { id: 'search', route: '/search', labelKey: 'navSearch', fallbackLabel: 'Search', icon: 'search', group: 'listen' },
@@ -21,5 +22,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 
   { id: 'store', route: '/store', labelKey: 'navStore', fallbackLabel: 'Store', icon: 'store', group: 'system' },
   { id: 'jam', route: '/jam', labelKey: 'navJam', fallbackLabel: 'Jam', icon: 'jam', group: 'system' },
+  { id: 'app-info', route: '/app-info', labelKey: 'navAppInfo', fallbackLabel: 'App Info', icon: 'info', group: 'system' },
   { id: 'settings', route: '/settings', labelKey: 'navSettings', fallbackLabel: 'Settings', icon: 'settings', group: 'system' },
 ];

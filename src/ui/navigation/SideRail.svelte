@@ -9,6 +9,7 @@
   import { waveSmoothScroll } from '$src/ui/theme/smoothScroll';
   import { NAV_DESTINATIONS, type NavDestination } from './destinations';
 
+  const top = NAV_DESTINATIONS.filter((item) => item.group === 'top');
   const listen = NAV_DESTINATIONS.filter((item) => item.group === 'listen');
   const collection = NAV_DESTINATIONS.filter((item) => item.group === 'collection');
   const offline = NAV_DESTINATIONS.filter((item) => item.group === 'offline');
@@ -47,6 +48,12 @@
     {/snippet}
 
     <div class="rail-scroll flex-1 overflow-x-hidden" use:waveSmoothScroll={{ axis: 'y' }}>
+      <div class="rail-group">
+        {#each top as item (item.id)}{@render destination(item)}{/each}
+      </div>
+
+      <div class="rail-sep" aria-hidden="true"></div>
+
       <div class="rail-group">
         {#each listen as item (item.id)}{@render destination(item)}{/each}
       </div>
