@@ -264,6 +264,14 @@ export function getSettingsSearchIndex(platform: HostPlatform = 'windows'): Sett
       subtitle: 'Lossless catalog addons',
       keywords: 'addon url source lossless catalog provider server enable disable toggle on off',
     },
+    {
+      id: 'app-update.release',
+      section: 'app-update',
+      title: 'App update',
+      subtitle: 'Version, update check and release channel',
+      keywords:
+        'update upgrade version release channel stable beta automatic notify check newer build',
+    },
   ];
 }
 
@@ -271,6 +279,8 @@ export function sectionDisplayLabel(id: string): string {
   switch (id) {
     case 'lastfm':
       return 'Scrobbler';
+    case 'app-update':
+      return 'App Update';
     default:
       return id ? `${id[0].toUpperCase()}${id.slice(1)}` : 'Settings';
   }

@@ -68,6 +68,7 @@
     WaveColors,
   } from '$src/ui/theme/tokens';
   import WaveIcon, { type WaveIconName } from '$src/ui/theme/WaveIcon.svelte';
+  import AppUpdateSettings from './AppUpdateSettings.svelte';
   import BackupSettings from './BackupSettings.svelte';
   import CacheSettings from './CacheSettings.svelte';
   import DownloadLayoutSettings from './DownloadLayoutSettings.svelte';
@@ -125,6 +126,7 @@
     { id: 'appearance', label: 'Appearance', icon: 'brush' },
     { id: 'lastfm', label: 'Scrobbler', icon: 'heart' },
     { id: 'sources', label: 'Sources', icon: 'cloud' },
+    { id: 'app-update', label: 'App Update', icon: 'download' },
   ];
 
   const ACCENT_PRESETS = [
@@ -2145,6 +2147,9 @@
         </p>
       </div>
     </div>
+
+  {:else if activeSection === 'app-update'}
+    <AppUpdateSettings />
 
   {/if}
 {/snippet}
