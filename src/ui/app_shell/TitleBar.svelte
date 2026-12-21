@@ -2,7 +2,8 @@
   import { dismissDialogOnBackdrop, dismissFlyout } from '$src/app/accessibility';
   import { router } from '$src/app/router.svelte';
   import { t, tFmt } from '$src/core/l10n/appLocalizations.svelte';
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
+  import { appUpdate } from '$src/state/appUpdate.svelte';
   import { windowState } from '$src/app/window.svelte';
   import { ipcInvoke, isTauriRuntime } from '$src/lib/ipc';
   import { libraryStore } from '$src/state/library.svelte';
@@ -102,6 +103,12 @@
     if (!nameDialogEl) return;
     if (nameModalOpen && !nameDialogEl.open) nameDialogEl.showModal();
     else if (!nameModalOpen && nameDialogEl.open) nameDialogEl.close();
+  });
+
+  onMount(() => {
+    // Quiet background check so the title bar can show an update without opening Settings.
+    const timer = setTimeout(() => void appUpdate.check(), 6000);
+    return () => clearTimeout(timer);
   });
 
   let displayName = $derived(
@@ -463,6 +470,19 @@
     ></div>
 
     <div class="flex items-center gap-1">
+      {#if appUpdate.hasUpdate && appUpdate.release}
+        <button
+          type="button"
+          onclick={() => router.navigate('/settings/app-update')}
+          use:waveTooltip={`Update ${appUpdate.release.version} available`}
+          aria-label={`Update available: MELOFY ${appUpdate.release.version}`}
+          class="update-chip lw-press"
+        >
+          <span class="update-dot" aria-hidden="true"></span>
+          <span class="lw-btn-label">Update</span>
+        </button>
+      {/if}
+
       <input
         bind:this={avatarFileInput}
         type="file"
@@ -767,5 +787,37 @@
   .win-btn.danger:hover {
     background: var(--lw-danger);
     color: #fff;
+  }
+
+  .update-chip {
+    display: inline-flex;
+    height: 24px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 9px;
+    margin-right: 2px;
+    border-radius: 999px;
+    border: 1px solid var(--lw-outline);
+    color: var(--lw-text-secondary);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 110ms ease,
+      color 110ms ease,
+      border-color 110ms ease;
+  }
+
+  .update-chip:hover {
+    background: var(--lw-wash-hover);
+    border-color: var(--lw-outline);
+    color: var(--lw-text-primary);
+  }
+
+  .update-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--lw-accent-ink);
   }
 </style>
