@@ -96,7 +96,7 @@
       void openUrl(latest.url);
       return;
     }
-    void appUpdate.check();
+    void appUpdate.check(true);
   }
 
   let badgeLabel = $derived.by(() => {

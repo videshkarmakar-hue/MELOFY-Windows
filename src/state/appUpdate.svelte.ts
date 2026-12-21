@@ -98,8 +98,11 @@ class AppUpdateStore {
     }
   }
 
-  check(): Promise<void> {
+  check(force = false): Promise<void> {
     if (this.inFlight) return this.inFlight;
+    if (!force && this.lastCheckedAt && Date.now() - this.lastCheckedAt < 5 * 60 * 1000) {
+      return Promise.resolve();
+    }
     this.inFlight = this.runCheck().finally(() => {
       this.inFlight = null;
     });
