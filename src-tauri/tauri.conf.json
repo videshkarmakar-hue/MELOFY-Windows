@@ -62,16 +62,5 @@
         "frameworks/Mbedx509.framework"
       ]
     }
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDcxQkJGNzk5OTQ0MjcwNkIKUldScmNFS1VtZmU3Y1kxZCtmaHUwQXY2ck5ta09EMGNuWWhBRDJjQUt3UHV6eHdPMjZRd1ZvTUIK",
-      "endpoints": [
-        "https://github.com/videshkarmakar-hue/MELOFY-Windows/releases/latest/download/latest.json"
-      ],
-      "windows": {
-        "installMode": "passive"
-      }
-    }
   }
 }
