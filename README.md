@@ -1,7 +1,3 @@
-<div align="center">
-
-<img src="MELOFY_Desktop_v7_1440p.png" alt="MELOFY Banner" width="100%" style="border-radius: 16px;" />
-
 <h1>MELOFY</h1>
 
 **YouTube Client built with Rust & Tauri — infinite customization via community plugins.**
