@@ -8,7 +8,7 @@
 //! unpackaged apps.
 
 /// Same as the bundle identifier, which Tauri's installer stamps on its Start Menu shortcut.
-pub const APP_USER_MODEL_ID: &str = "com.melofy.melofy-desktop";
+pub const APP_USER_MODEL_ID: &str = "com.videshkarmakar.melofy";
 
 #[cfg(windows)]
 pub fn install(support_dir: &std::path::Path) {

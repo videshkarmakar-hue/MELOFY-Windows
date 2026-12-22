@@ -1,0 +1,112 @@
+name: MELOFY Windows - Clean Build & GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (example: 1.0.14)"
+        required: true
+        type: string
+      release_notes:
+        description: "Release notes"
+        required: false
+        default: "Fresh clean MELOFY Windows build."
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build Windows Software & Publish Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Validate Project
+        shell: pwsh
+        run: |
+          if (!(Test-Path "src-tauri/Cargo.toml")) {
+            throw "Tauri Cargo.toml not found."
+          }
+
+          if (!(Test-Path "src-tauri/tauri.conf.json")) {
+            throw "Tauri configuration not found."
+          }
+
+          if (!(Test-Path "package.json")) {
+            throw "package.json not found."
+          }
+
+      - name: Verify Version
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $version = $env:RELEASE_VERSION
+
+          if ($version -notmatch '^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') {
+            throw "Invalid version format: $version"
+          }
+
+          $config = Get-Content "src-tauri/tauri.conf.json" -Raw |
+            ConvertFrom-Json
+
+          if ($config.version -ne $version) {
+            throw "Version mismatch! Update src-tauri/tauri.conf.json to $version before releasing."
+          }
+
+          "RELEASE_VERSION=$version" >> $env:GITHUB_ENV
+          "RELEASE_TAG=v$version" >> $env:GITHUB_ENV
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install Frontend Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+
+      - name: Clean Previous Builds
+        shell: pwsh
+        run: |
+          if (Test-Path "target") {
+            Remove-Item "target" -Recurse -Force
+          }
+
+      - name: Build Fresh Windows Installers & Publish Release
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: .
+          tauriScript: bun run tauri
+          tagName: v${{ inputs.version }}
+          releaseName: MELOFY Windows v${{ inputs.version }}
+          releaseBody: ${{ inputs.release_notes }}
+          releaseDraft: false
+          prerelease: false
+          uploadUpdaterJson: true
+          uploadUpdaterSignatures: true
+          updaterJsonPreferNsis: true
+          args: --bundles nsis,msi
+
+      - name: Release Information
+        shell: pwsh
+        run: |
+          "## MELOFY Windows Release Published" >> $env:GITHUB_STEP_SUMMARY
+          "- Version: $env:RELEASE_VERSION" >> $env:GITHUB_STEP_SUMMARY
+          "- Release tag: $env:RELEASE_TAG" >> $env:GITHUB_STEP_SUMMARY
+          "- Windows build: NSIS / MSI" >> $env:GITHUB_STEP_SUMMARY
+          "- Release: https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$env:RELEASE_TAG" >> $env:GITHUB_STEP_SUMMARY

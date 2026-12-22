@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ipcInvoke, isTauriRuntime } from '$src/lib/ipc';
+  import { ipcInvoke, ipcInvokeOrThrow, isTauriRuntime } from '$src/lib/ipc';
+  import { relaunch } from '@tauri-apps/plugin-process';
   import { appUpdate, formatLastChecked } from '$src/state/appUpdate.svelte';
   import { settingsStore } from '$src/state/settings.svelte';
   import Buttons from '$src/ui/components/Buttons.svelte';
   import Switch from '$src/ui/components/Switch.svelte';
-  import WaveIcon from '$src/ui/theme/WaveIcon.svelte';
 
   type ReleaseChannel = 'stable' | 'beta';
 
@@ -18,15 +18,6 @@
     { value: 'stable', label: 'Stable' },
     { value: 'beta', label: 'Beta' },
   ];
-
-  let autoUpdate = $state(readLocalBool(PREF_AUTO, true));
-  let notifyReady = $state(readLocalBool(PREF_NOTIFY, true));
-  let releaseChannel = $state<ReleaseChannel>(readLocalChannel());
-
-  let version = $derived(appUpdate.version);
-  let checkState = $derived(appUpdate.status);
-  let latest = $derived(appUpdate.release);
-  let lastCheckedAt = $derived(appUpdate.lastCheckedAt);
 
   function readLocalBool(key: string, fallback: boolean): boolean {
     try {
@@ -55,6 +46,15 @@
     }
   }
 
+  let autoUpdate = $state(readLocalBool(PREF_AUTO, true));
+  let notifyReady = $state(readLocalBool(PREF_NOTIFY, true));
+  let releaseChannel = $state<ReleaseChannel>(readLocalChannel());
+
+  let version = $derived(appUpdate.version);
+  let checkState = $derived(appUpdate.status);
+  let latest = $derived(appUpdate.release);
+  let lastCheckedAt = $derived(appUpdate.lastCheckedAt);
+
   function setAutoUpdate(v: boolean) {
     autoUpdate = v;
     settingsStore.saveBoolPref(PREF_AUTO, v);
@@ -73,77 +73,60 @@
     writeLocal(PREF_CHANNEL, v);
   }
 
-  async function openUrl(url: string) {
-    try {
-      if (isTauriRuntime()) {
-        const { openUrl: openExternal } = await import('@tauri-apps/plugin-opener');
-        await openExternal(url);
-      } else {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      }
-    } catch {
-      try {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      } catch {
-        // Ignore blocked opens.
-      }
-    }
-  }
-
-  function runAction() {
-    if (checkState === 'checking') return;
-    if (checkState === 'available' && latest) {
-      void openUrl(latest.url);
-      return;
-    }
-    void appUpdate.check(true);
-  }
-
-  let badgeLabel = $derived.by(() => {
-    switch (checkState) {
-      case 'checking':
-        return 'Checking';
-      case 'available':
-        return 'Update available';
-      case 'latest':
-        return 'Up to date';
-      case 'error':
-        return 'Not checked';
-      default:
-        return 'Installed';
-    }
-  });
-
-  let statusLine = $derived.by(() => {
-    const checked = lastCheckedAt ? `Last checked ${formatLastChecked(lastCheckedAt)}` : '';
-    switch (checkState) {
-      case 'checking':
-        return 'Current version · Checking GitHub Releases';
-      case 'available':
-        return latest
-          ? `Update ${latest.version} available${latest.size ? ` · ${latest.size}` : ''}`
-          : 'Current version';
-      case 'latest':
-        return `Current version · ${checked || 'Checked just now'}`;
-      case 'error':
-        return `Current version${checked ? ` · ${checked}` : ''}`;
-      default:
-        return `Current version${checked ? ` · ${checked}` : ''}`;
-    }
-  });
-
   let actionLabel = $derived.by(() => {
     switch (checkState) {
       case 'checking':
         return 'Checking';
       case 'available':
-        return 'Download update';
+        return latest && latest.asset ? 'Install update' : 'No direct download';
       case 'error':
         return 'Try again';
       case 'latest':
         return 'Check again';
       default:
         return 'Check for updates';
+    }
+  });
+
+  let actionDisabled = $derived(checkState === 'checking');
+
+  async function installAsset() {
+    if (!latest || !latest.asset) return;
+    try {
+      const path = await ipcInvokeOrThrow<string>(
+        'download_update_asset',
+        { url: latest.asset.url, name: latest.asset.name }
+      );
+      if (!path) return;
+      await ipcInvokeOrThrow('install_update', { path });
+      await relaunch();
+    } catch {
+      // The installer may be missing or blocked.
+    }
+  }
+
+  function runAction() {
+    if (checkState === 'checking' || actionDisabled) return;
+    if (checkState === 'available' && latest && latest.asset) {
+      void installAsset();
+      return;
+    }
+    void appUpdate.check(true);
+  }
+
+  let statusLine = $derived.by(() => {
+    const checked = lastCheckedAt ? `Last checked ${formatLastChecked(lastCheckedAt)}` : '';
+    switch (checkState) {
+      case 'checking':
+        return 'Current version · Checking for releases';
+      case 'available':
+        return latest ? `Update ${latest.version} available` : 'Current version';
+      case 'latest':
+        return `Current version · ${checked || 'Checked just now'}`;
+      case 'error':
+        return `Current version · ${checked}`.replace('Current version · ', 'Current version');
+      default:
+        return `Current version${checked ? ` · ${checked}` : ''}`;
     }
   });
 
@@ -161,7 +144,11 @@
       }
       await appUpdate.loadVersion();
       const stale = !appUpdate.lastCheckedAt || Date.now() - appUpdate.lastCheckedAt > STALE_MS;
-      if (appUpdate.status !== 'checking' && stale) void appUpdate.check();
+      if (appUpdate.status !== 'checking' && stale) await appUpdate.check();
+      // With automatic updates on, a found update installs without a tap.
+      if (autoUpdate && appUpdate.status === 'available' && appUpdate.release?.asset) {
+        void installAsset();
+      }
     })();
   });
 </script>
@@ -169,72 +156,54 @@
 <div class="space-y-4">
   <div class="lw-settings-group">
     <div class="lw-settings-group-head">
-      <div class="text-[15px] leading-snug font-bold text-[var(--lw-text-primary)]">App update</div>
+      <div class="text-[15px] leading-snug font-bold text-[var(--lw-text-primary)]">
+        App update
+      </div>
       <div class="mt-0.5 text-[12px] leading-snug text-[var(--lw-text-secondary)]">
-        Version and release builds
+        Version and release state
       </div>
     </div>
     <div class="lw-settings-group-body space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex min-w-0 items-center gap-3">
-          <div
-            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--lw-outline)] bg-[var(--lw-surface-overlay)] text-[var(--lw-accent-ink)]"
-            aria-hidden="true"
-          >
-            <WaveIcon name="download" size={20} />
+        <div class="min-w-0">
+          <div class="text-[14px] font-semibold text-[var(--lw-text-primary)] tabular-nums">
+            MELOFY {version}
           </div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[14px] font-semibold text-[var(--lw-text-primary)] tabular-nums">
-                MELOFY {version}
-              </span>
-              <span
-                class="inline-flex h-5 items-center rounded-full px-2 text-[11px] font-semibold tabular-nums {checkState ===
-                'available'
-                  ? 'bg-[var(--lw-accent)] text-[var(--lw-on-accent)]'
-                  : 'border border-[var(--lw-outline)] bg-[var(--lw-surface-overlay)] text-[var(--lw-text-secondary)]'}"
-              >
-                {badgeLabel}
-              </span>
-            </div>
-            <div class="mt-0.5 text-[12px] text-[var(--lw-text-secondary)] tabular-nums">
-              {statusLine}
-            </div>
+          <div class="mt-0.5 text-[12px] text-[var(--lw-text-secondary)] tabular-nums">
+            {statusLine}
           </div>
         </div>
-
-        <Buttons
-          variant={checkState === 'available' ? 'primary' : 'secondary'}
-          size="sm"
-          disabled={checkState === 'checking'}
-          onclick={runAction}
-        >
+        <Buttons variant="secondary" size="sm" disabled={actionDisabled} onclick={runAction}>
           {actionLabel}
         </Buttons>
       </div>
 
-      {#if checkState === 'available' && latest && latest.highlights.length > 0}
-        <div class="border-t border-[var(--lw-divider)] pt-3.5">
-          <div class="text-[12px] font-semibold text-[var(--lw-text-primary)]">What is new</div>
-          <ul class="mt-2 space-y-1.5">
-            {#each latest.highlights as line, i (i)}
-              <li class="flex items-start gap-2 text-[12.5px] leading-[1.5] text-[var(--lw-text-secondary)]">
-                <span
-                  class="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-[var(--lw-text-tertiary)]"
-                  aria-hidden="true"
-                ></span>
-                <span>{line}</span>
-              </li>
-            {/each}
-          </ul>
-        </div>
-      {/if}
-
-      {#if checkState === 'error'}
-        <div
-          class="border-t border-[var(--lw-divider)] pt-3.5 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]"
-        >
-          Could not reach GitHub Releases. Check your connection and try again.
+      {#if checkState === 'available' && latest}
+        {#if latest.asset}
+          <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            Direct download: {latest.asset.name}
+          </div>
+          {#if latest.highlights.length > 0}
+            <div class="text-[12px] font-semibold text-[var(--lw-text-primary)]">
+              What is new
+            </div>
+            <ul class="mt-1.5 space-y-1">
+              {#each latest.highlights as line, i (i)}
+                <li class="text-[12.5px] leading-[1.5] text-[var(--lw-text-secondary)]">
+                  {line}
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        {:else}
+          <div class="text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+            MELOFY {latest.version} has no direct download. A direct download is not available
+            for this release.
+          </div>
+        {/if}
+      {:else if checkState === 'error'}
+        <div class="text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+          Could not reach GitHub. Check your connection and try again.
         </div>
       {/if}
     </div>
@@ -246,7 +215,7 @@
         Update preferences
       </div>
       <div class="mt-0.5 text-[12px] leading-snug text-[var(--lw-text-secondary)]">
-        How MELOFY looks for and reports new releases
+        Defaults for update checks
       </div>
     </div>
     <div class="lw-settings-group-body space-y-4">
@@ -254,7 +223,7 @@
         <div class="min-w-0 flex-1">
           <div class="text-[13.5px] font-semibold">Automatic updates</div>
           <div class="text-[12px] text-[var(--lw-text-secondary)]">
-            Look for new releases quietly in the background.
+            Check for new releases in the background.
           </div>
         </div>
         <Switch label="Automatic updates" checked={autoUpdate} onchange={setAutoUpdate} />
@@ -274,7 +243,7 @@
         <div class="min-w-0 flex-1">
           <div class="text-[13.5px] font-semibold">Release channel</div>
           <div class="text-[12px] text-[var(--lw-text-secondary)]">
-            Stable uses tested builds. Beta gets new builds earlier.
+            Stable uses tested builds. Beta has new builds earlier.
           </div>
         </div>
         <div

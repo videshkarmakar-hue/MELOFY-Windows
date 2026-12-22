@@ -3,16 +3,23 @@ import { isTauriRuntime } from '$src/lib/ipc';
 
 export type UpdateCheckState = 'idle' | 'checking' | 'latest' | 'available' | 'error';
 
+export interface InstallAsset {
+  name: string;
+  size: number;
+  url: string;
+}
+
 export interface AvailableRelease {
   version: string;
   name: string;
   url: string;
   highlights: string[];
   size: string;
+  asset: InstallAsset | null;
 }
 
 const RELEASES_API =
-  'https://api.github.com/repos/videshkarmakar-hue/MELOFY-Windows/releases/latest';
+  'https://api.github.com/repos/videshkarmakar-hue/MELOFY-Windows/releases?per_page=10';
 const LAST_CHECKED_KEY = 'melofy.update.lastChecked.v1';
 export const FALLBACK_VERSION = '3.2.0';
 
@@ -57,21 +64,77 @@ function extractHighlights(body: unknown): string[] {
     .map((line) =>
       line
         .replace(/^[\s>*#\-+]+/, '')
-        .replace(/\*\*|__|`/g, '')
+        .replace(/\*\*|__/g, '')
         .trim()
     )
     .filter((line) => line.length > 2 && !/^https?:\/\//i.test(line))
     .slice(0, 3);
 }
 
-function extractSize(assets: unknown): string {
-  if (!Array.isArray(assets) || assets.length === 0) return '';
-  const items = assets as Array<{ name?: unknown; size?: unknown }>;
-  const pick =
-    items.find((a) => typeof a.name === 'string' && /\.(exe|msi|msix)$/i.test(a.name)) ?? items[0];
-  const size = pick?.size;
-  if (typeof size !== 'number' || size <= 0) return '';
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+function pickInstallAsset(assets: Array<RawAsset>): InstallAsset | null {
+  const pick = assets.find(
+    (a) => typeof a.name === 'string' && /\.(exe|msi|msix|apk)$/i.test(a.name)
+  );
+  if (!pick || typeof pick.name !== 'string' || typeof pick.browser_download_url !== 'string') {
+    return null;
+  }
+  return {
+    name: pick.name,
+    size: typeof pick.size === 'number' ? pick.size : 0,
+    url: pick.browser_download_url,
+  };
+}
+
+interface RawAsset {
+  name?: unknown;
+  size?: unknown;
+  browser_download_url?: unknown;
+}
+
+interface RawRelease {
+  tag_name?: unknown;
+  name?: unknown;
+  html_url?: unknown;
+  body?: unknown;
+  assets?: unknown;
+}
+
+function normalizeRelease(raw: RawRelease, currentVersion: string): AvailableRelease | null {
+  const tag = String(raw.tag_name ?? '').replace(/^v/i, '').trim();
+  if (!tag || compareVersions(tag, currentVersion) <= 0 || typeof raw.html_url !== 'string') {
+    return null;
+  }
+  const assets = Array.isArray(raw.assets) ? (raw.assets as RawAsset[]) : [];
+  const totalSize = assets.reduce(
+    (sum, a) => sum + (typeof a.size === 'number' ? a.size : 0),
+    0
+  );
+  return {
+    version: tag,
+    name:
+      typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : `MELOFY ${tag}`,
+    url: raw.html_url,
+    highlights: extractHighlights(raw.body),
+    size: totalSize > 0 ? `${(totalSize / (1024 * 1024)).toFixed(1)} MB` : '',
+    asset: pickInstallAsset(assets),
+  };
+}
+
+function findBestRelease(data: unknown, currentVersion: string): AvailableRelease | null {
+  const list: unknown[] = Array.isArray(data)
+    ? data
+    : data && typeof data === 'object' && Array.isArray((data as { releases?: unknown }).releases)
+      ? ((data as { releases: unknown[] }).releases)
+      : [];
+  let best: AvailableRelease | null = null;
+  for (const raw of list) {
+    if (!raw || typeof raw !== 'object') continue;
+    const rel = normalizeRelease(raw as RawRelease, currentVersion);
+    if (rel && (!best || compareVersions(rel.version, best.version) > 0)) {
+      best = rel;
+    }
+  }
+  return best;
 }
 
 class AppUpdateStore {
@@ -126,27 +189,11 @@ class AppUpdateStore {
       const res = await fetch(RELEASES_API, {
         headers: { Accept: 'application/vnd.github+json' },
       });
-      if (res.status === 404) {
-        // No public release is published yet, so the installed build is the latest one.
-        this.release = null;
-        this.markChecked();
-        this.status = 'latest';
-        return;
-      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as Record<string, unknown>;
-      const tag = String(data.tag_name ?? data.name ?? '')
-        .replace(/^v/i, '')
-        .trim();
-      if (tag && compareVersions(tag, currentVersion) > 0 && typeof data.html_url === 'string') {
-        this.release = {
-          version: tag,
-          name:
-            typeof data.name === 'string' && data.name.trim() ? data.name.trim() : `MELOFY ${tag}`,
-          url: data.html_url,
-          highlights: extractHighlights(data.body),
-          size: extractSize(data.assets),
-        };
+      const data = (await res.json()) as unknown;
+      const best = findBestRelease(data, currentVersion);
+      if (best) {
+        this.release = best;
         this.markChecked();
         this.status = 'available';
       } else {

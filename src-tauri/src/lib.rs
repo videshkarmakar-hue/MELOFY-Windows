@@ -555,6 +555,8 @@ pub fn run() {
 
     let local_art_dir = support_dir.join("local_art");
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_opener::init())
         // Covers pulled out of local files live in local_art/; the webview can't load raw paths.
         .register_uri_scheme_protocol("lwart", move |_ctx, request| {
@@ -1109,6 +1111,9 @@ pub fn run() {
             commands::settings::addons_status,
             commands::settings::audio_cache_stats,
             commands::settings::audio_cache_clear,
+            // commands::update_install
+            commands::update_install::download_update_asset,
+            commands::update_install::install_update,
             // commands::extractor
             commands::extractor::yt_search_songs,
             commands::extractor::yt_search_mixed,
