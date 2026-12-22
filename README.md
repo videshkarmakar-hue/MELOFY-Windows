@@ -121,7 +121,7 @@ For audio lovers, MELOFY packs Bit-Perfect audio output, Lossless FLAC addon sup
 
 MELOFY is built for **infinite customization** through its plugin and theme ecosystem. You can extend the player with custom themes, UI layouts, lyrics providers, scrobblers, and audiophile addons.
 
-- **Official Plugin & Theme Repository:** [Clash-Projects/melofy-plugins](https://github.com/Clash-Projects/melofy-plugins) — browse community plugins, install custom themes, or follow the guide to build your own.
+- **Official Plugin & Theme Repository:** [Clash-Projects/lastwave-plugins](https://github.com/Clash-Projects/lastwave-plugins) — browse community plugins, install custom themes, or follow the guide to build your own.
 
 ---
 

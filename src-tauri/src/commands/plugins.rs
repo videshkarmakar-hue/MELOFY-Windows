@@ -10,9 +10,9 @@ use tauri::State;
 use crate::commands::state::AppState;
 
 const REGISTRY_PRIMARY_URL: &str =
-    "https://raw.githubusercontent.com/Clash-Projects/melofy-plugins/main/registry.json";
+    "https://raw.githubusercontent.com/Clash-Projects/lastwave-plugins/main/registry.json";
 const REGISTRY_FALLBACK_URL: &str =
-    "https://cdn.jsdelivr.net/gh/Clash-Projects/melofy-plugins@main/registry.json";
+    "https://cdn.jsdelivr.net/gh/Clash-Projects/lastwave-plugins@main/registry.json";
 
 const VALID_TYPES: [&str; 4] = ["palette", "theme", "snippet", "widget"];
 

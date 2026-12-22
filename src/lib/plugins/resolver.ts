@@ -1,7 +1,7 @@
 import type { PluginAuthor, PluginSource } from './types';
 
-const OFFICIAL_RAW_BASE = 'https://raw.githubusercontent.com/Clash-Projects/melofy-plugins/main';
-const OFFICIAL_CDN_BASE = 'https://cdn.jsdelivr.net/gh/Clash-Projects/melofy-plugins@main';
+const OFFICIAL_RAW_BASE = 'https://raw.githubusercontent.com/Clash-Projects/lastwave-plugins/main';
+const OFFICIAL_CDN_BASE = 'https://cdn.jsdelivr.net/gh/Clash-Projects/lastwave-plugins@main';
 const OFFICIAL_ASSET_PREFIX = '@official/';
 
 export interface AssetSourceRef {
@@ -64,7 +64,7 @@ export function resolvePluginAssetUrl(
   useFallback = false
 ): string | null {
   // "@official/<path>": an asset the registry hosts itself, e.g. a Store preview for an external
-  // plugin whose own repo has none. Only ever resolves into Clash-Projects/melofy-plugins.
+  // plugin whose own repo has none. Only ever resolves into Clash-Projects/lastwave-plugins.
   if (relativePath.trim().startsWith(OFFICIAL_ASSET_PREFIX)) {
     const rel = cleanRelativePath(relativePath.trim().slice(OFFICIAL_ASSET_PREFIX.length));
     return rel ? `${useFallback ? OFFICIAL_CDN_BASE : OFFICIAL_RAW_BASE}/${rel}` : null;
@@ -100,7 +100,7 @@ export function resolveGithubBrowseUrl(entry: AssetSourceRef & { sourceUrl?: str
     }
   }
   if (entry.path) {
-    return `https://github.com/Clash-Projects/melofy-plugins/tree/main/${entry.path.replace(/^\/+|\/+$/g, '')}`;
+    return `https://github.com/Clash-Projects/lastwave-plugins/tree/main/${entry.path.replace(/^\/+|\/+$/g, '')}`;
   }
   if (entry.sourceUrl?.includes('raw.githubusercontent.com/')) {
     const parts = entry.sourceUrl.replace('https://raw.githubusercontent.com/', '').split('/');
@@ -110,5 +110,5 @@ export function resolveGithubBrowseUrl(entry: AssetSourceRef & { sourceUrl?: str
       return `https://github.com/${owner}/${repo}/tree/${ref}${folder ? `/${folder}` : ''}`;
     }
   }
-  return 'https://github.com/Clash-Projects/melofy-plugins';
+  return 'https://github.com/Clash-Projects/lastwave-plugins';
 }

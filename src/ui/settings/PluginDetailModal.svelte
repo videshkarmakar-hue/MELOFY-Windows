@@ -153,7 +153,7 @@
 
   let provenanceLabel = $derived.by(() => {
     if (installedRecord?.builtin) return 'Built-in Preset';
-    if (source === 'official') return 'Official Registry (Clash-Projects/melofy-plugins)';
+    if (source === 'official') return 'Official Registry (Clash-Projects/lastwave-plugins)';
     if (assetRef.repo && assetRef.commit) {
       return `${assetRef.repo}@${assetRef.commit.slice(0, 7)}`;
     }

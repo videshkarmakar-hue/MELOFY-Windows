@@ -34,9 +34,9 @@ const VALID_TYPES = new Set<PluginType>(['palette', 'theme', 'snippet', 'widget'
 const SUPPORTED_API_VERSION = 1;
 const AUTO_UPDATE_KEY = 'lw_plugins_auto_update';
 const REGISTRY_PRIMARY_URL =
-  'https://raw.githubusercontent.com/Clash-Projects/melofy-plugins/main/registry.json';
+  'https://raw.githubusercontent.com/Clash-Projects/lastwave-plugins/main/registry.json';
 const REGISTRY_FALLBACK_URL =
-  'https://cdn.jsdelivr.net/gh/Clash-Projects/melofy-plugins@main/registry.json';
+  'https://cdn.jsdelivr.net/gh/Clash-Projects/lastwave-plugins@main/registry.json';
 
 interface DiskPluginEntry {
   manifest: PluginManifest;
@@ -764,7 +764,7 @@ class PluginManager {
         }
       }
       if (!data || !Array.isArray(data.plugins)) {
-        throw new Error('Could not load Clash-Projects/melofy-plugins registry');
+        throw new Error('Could not load Clash-Projects/lastwave-plugins registry');
       }
       this.marketplace = data.plugins
         .map((p) => normalizeMarketplaceEntry(p))

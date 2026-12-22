@@ -582,7 +582,7 @@
 
   {#if pluginManager.marketplaceLoading && visibleCards.length === 0}
     <div class="rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] py-12 text-center text-[13px] text-[var(--lw-text-secondary)]">
-      Loading Clash-Projects/melofy-plugins...
+      Loading Clash-Projects/lastwave-plugins...
     </div>
   {:else if visibleCards.length === 0}
     <div class="rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] py-12 text-center text-[13px] text-[var(--lw-text-secondary)]">
