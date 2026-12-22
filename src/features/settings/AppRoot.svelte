@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import AuthGate from '$src/app/AuthGate.svelte';
-  import GreetingSplash from '$src/app/GreetingSplash.svelte';
   import { attachWindowLifecycle } from '$src/app/windowLifecycle';
   import { lyricsPlausibleDuration } from '$src/features/lyrics/lyricAdapter';
   import { ipcInvoke, ipcListen, isTauriRuntime } from '$src/lib/ipc';
@@ -17,20 +16,6 @@
   import { attachWaveHotkeys } from '$src/ui/app_shell/waveHotkeys';
   import { artworkPalette } from './artworkPalette.svelte';
   import { syncThemeDocument } from './themeController.svelte';
-
-  // The splash screen gates the app on every launch: the app is mounted
-  // underneath once Continue has flooded the screen, then fades up while
-  // the splash fades out over it and unmounts.
-  let appEntered = $state(false);
-  let splashGone = $state(false);
-
-  function beginEnter() {
-    appEntered = true;
-  }
-
-  function finishSplash() {
-    splashGone = true;
-  }
 
   interface BackendYtConnection {
     accountId?: string;
@@ -266,30 +251,16 @@
   });
 </script>
 
-{#if appEntered}
-  <div class="app-enter">
-    <AuthGate>
-      <AppShell />
-    </AuthGate>
-  </div>
-{/if}
-
-{#if !splashGone}
-  <div class="splash-overlay">
-    <GreetingSplash onContinue={beginEnter} onDone={finishSplash} />
-  </div>
-{/if}
+<div class="app-enter">
+  <AuthGate>
+    <AppShell />
+  </AuthGate>
+</div>
 
 <style>
   .app-enter {
     height: 100%;
     animation: appEnter 700ms cubic-bezier(0.22, 1, 0.36, 1) 80ms backwards;
-  }
-
-  .splash-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
   }
 
   @keyframes appEnter {
