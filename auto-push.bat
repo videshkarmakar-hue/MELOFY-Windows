@@ -1,5 +1,5 @@
 @echo off
-title MELOFY WINDOWS - AUTO GITHUB PUSH
+title MELOFY WINDOWS - GITHUB AUTO PUSH AGENT
 
 cd /d "%~dp0"
 

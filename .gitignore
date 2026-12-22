@@ -1,24 +1,36 @@
-# Rust / Cargo
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
 target/
 src-tauri/target/
 **/*.rs.bk
 *.pdb
 
-# Tauri / Node
-node_modules/
-dist/
+# Tauri
 .tauri/
 
-# OS / Editor
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
+# Environment secrets
+.env
+.env.*
+!.env.example
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
 .vscode/
 .idea/
+*.swp
+*.swo
 
-# Local secrets
-.env
+# Operating system
+Thumbs.db
+.DS_Store
 
 # libmpv frameworks fetched by src-tauri/build.rs on macOS
 src-tauri/frameworks/

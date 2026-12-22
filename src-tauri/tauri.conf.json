@@ -42,7 +42,10 @@
       "nsis": {
         "installMode": "currentUser",
         "installerIcon": "icons/icon.ico",
-        "installerHooks": "./windows/flutter-migration.nsh"
+        "installerHooks": "./windows/flutter-migration.nsh",
+        "template": "./windows/installer.nsi",
+        "headerImage": "./windows/installer-header.bmp",
+        "sidebarImage": "./windows/installer-sidebar.bmp"
       }
     },
     "macOS": {
