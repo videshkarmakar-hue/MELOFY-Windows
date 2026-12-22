@@ -555,7 +555,6 @@ pub fn run() {
 
     let local_art_dir = support_dir.join("local_art");
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_opener::init())
         // Covers pulled out of local files live in local_art/; the webview can't load raw paths.
