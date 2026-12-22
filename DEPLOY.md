@@ -45,6 +45,31 @@ The NSIS installer uses the custom template `src-tauri/windows/installer.nsi` wi
 `src-tauri/windows/flutter-migration.nsh`, install mode `currentUser`, and the product icons/bitmaps in
 `src-tauri/windows/` and `src-tauri/icons/`.
 
+## Local build on this PC (no Bun / no MSVC)
+
+This machine has no Bun and no MSVC linker, so the GNU toolchain is used from a
+build copy at `C:\melofy-src` (paths with spaces break `windres`):
+
+1. `npm.cmd run check` and `npm.cmd run build` in the workspace.
+2. Robocopy the source (excluding `node_modules`, `target`, `.git`) and the fresh
+   `dist/` into `C:\melofy-src`; set `crate-type = ["rlib"]` in its
+   `src-tauri/Cargo.toml` (build copy only, never commit this).
+3. Build with the WinLibs MinGW toolchain:
+
+```powershell
+$mingw = "$env:TEMP\winlibs\mingw64\bin"
+$env:RUSTUP_TOOLCHAIN = '1.100.0-x86_64-pc-windows-gnu'
+$env:Path = "C:\Windows\System32;$mingw;$env:USERPROFILE\.cargo\bin;$env:Path"
+$env:RUSTFLAGS = '-C target-feature=+crt-static'
+& .\node_modules\.bin\tauri.cmd build --bundles nsis --target x86_64-pc-windows-gnu --config tauri.local.conf.json
+```
+
+(`tauri.local.conf.json` swaps the `bun` beforeBuildCommand for npm.)
+Install the resulting `MELOFY_<version>_x64-setup.exe` over `D:\--\MELOFY` with
+`/S /D=D:\--\MELOFY`, launch via `Win32_Process.Create`, and verify in
+`%APPDATA%\MELOFY\logs` that the new session reaches `tauri setup complete`
+with no `crash-panic-*.log`.
+
 ## Automated release (default path)
 
 Workflow: `.github/workflows/release.yml` ("MELOFY Automatic Windows Release").

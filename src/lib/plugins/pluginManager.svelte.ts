@@ -37,6 +37,9 @@ const REGISTRY_PRIMARY_URL =
   'https://raw.githubusercontent.com/Clash-Projects/lastwave-plugins/main/registry.json';
 const REGISTRY_FALLBACK_URL =
   'https://cdn.jsdelivr.net/gh/Clash-Projects/lastwave-plugins@main/registry.json';
+/** Shipped as the default theme: installed and activated once, then left to the user's choice. */
+const DEFAULT_THEME_ID = 'apple-liquid-glass';
+const DEFAULT_THEME_SEED_KEY = 'lw_default_theme_apple_liquid_glass_v1';
 
 interface DiskPluginEntry {
   manifest: PluginManifest;
@@ -359,6 +362,53 @@ class PluginManager {
     await this.fetchMarketplace();
     if (this.autoUpdatePlugins && this.availableUpdates.length > 0) {
       await this.updateAllPlugins(true);
+    }
+    await this.ensureDefaultTheme();
+  }
+
+  /**
+   * One-time seed: install "Apple Liquid Glass" from the official registry and
+   * make it the active theme. The seed flag is written only after the theme is
+   * activated, so a failed/offline attempt retries next launch, while a user
+   * who later picks a different theme (or turns this one off) is never forced
+   * back to it.
+   */
+  private async ensureDefaultTheme() {
+    if (this.safeMode || this.allDisabled) return;
+    try {
+      if (localStorage.getItem(DEFAULT_THEME_SEED_KEY) === '1') return;
+    } catch {
+      return;
+    }
+    const entry = this.marketplace.find((m) => m.id === DEFAULT_THEME_ID && m.type === 'theme');
+    if (!entry) return; // Registry unreachable (or entry gone): retry next launch.
+    try {
+      const installed = this.plugins.find(
+        (p) => p.manifest.id === DEFAULT_THEME_ID && p.manifest.type === 'theme'
+      );
+      if (!installed) {
+        await this.installFromRegistry(entry, true);
+      }
+      const rec = this.plugins.find(
+        (p) => p.manifest.id === DEFAULT_THEME_ID && p.manifest.type === 'theme'
+      );
+      if (!rec || rec.error) return;
+      if (this.activeThemeId !== DEFAULT_THEME_ID) {
+        this.activateTheme(DEFAULT_THEME_ID);
+      }
+      if (this.activeThemeId !== DEFAULT_THEME_ID) return;
+      try {
+        localStorage.setItem(DEFAULT_THEME_SEED_KEY, '1');
+      } catch {
+        // Storage blocked: the theme still activates for this session.
+      }
+      featuresStore.showToast({
+        title: 'Apple Liquid Glass is now your default theme',
+        subtitle: 'Change it any time in Plugins & Themes.',
+        severity: 'success',
+      });
+    } catch (err) {
+      console.warn('[MELOFY] Default theme seed failed; will retry next launch:', err);
     }
   }
 

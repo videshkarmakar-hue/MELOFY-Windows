@@ -18,26 +18,18 @@
   import { artworkPalette } from './artworkPalette.svelte';
   import { syncThemeDocument } from './themeController.svelte';
 
-  // The greeting splash shows only on the first launch of the app.
-  const GREETING_SEEN_KEY = 'melofy.greeting.seen.v1';
+  // The splash screen gates the app on every launch: the app is mounted
+  // underneath once Continue has flooded the screen, then fades up while
+  // the splash fades out over it and unmounts.
+  let appEntered = $state(false);
+  let splashGone = $state(false);
 
-  function readGreetingSeen(): boolean {
-    try {
-      return localStorage.getItem(GREETING_SEEN_KEY) === '1';
-    } catch {
-      return false;
-    }
+  function beginEnter() {
+    appEntered = true;
   }
 
-  let greetingSeen = $state(readGreetingSeen());
-
-  function finishGreeting() {
-    try {
-      localStorage.setItem(GREETING_SEEN_KEY, '1');
-    } catch {
-      // Storage can be blocked; the app still opens for this session.
-    }
-    greetingSeen = true;
+  function finishSplash() {
+    splashGone = true;
   }
 
   interface BackendYtConnection {
@@ -274,10 +266,52 @@
   });
 </script>
 
-{#if greetingSeen}
-  <AuthGate>
-    <AppShell />
-  </AuthGate>
-{:else}
-  <GreetingSplash onContinue={finishGreeting} />
+{#if appEntered}
+  <div class="app-enter">
+    <AuthGate>
+      <AppShell />
+    </AuthGate>
+  </div>
 {/if}
+
+{#if !splashGone}
+  <div class="splash-overlay">
+    <GreetingSplash onContinue={beginEnter} onDone={finishSplash} />
+  </div>
+{/if}
+
+<style>
+  .app-enter {
+    height: 100%;
+    animation: appEnter 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .splash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+  }
+
+  @keyframes appEnter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.995);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-enter {
+      animation-duration: 60ms;
+    }
+  }
+
+  :global(:root[data-reduced-motion]) .app-enter {
+    animation-duration: 60ms;
+  }
+</style>
