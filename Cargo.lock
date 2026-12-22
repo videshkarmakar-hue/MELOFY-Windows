@@ -2715,7 +2715,7 @@ dependencies = [
 
 [[package]]
 name = "melofy"
-version = "3.2.10"
+version = "3.2.11"
 dependencies = [
  "aes",
  "axum",
