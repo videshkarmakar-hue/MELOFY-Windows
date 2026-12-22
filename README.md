@@ -102,14 +102,7 @@ For audio lovers, MELOFY packs Bit-Perfect audio output, Lossless FLAC addon sup
 
 ## Getting Started
 
-### Installation
 
-| Channel | Source | Compatibility |
-|:---|:---|:---|
-| **Windows** | GitHub Releases | Windows 10 & 11 (.exe / .msix installer) |
-| **Linux** | GitHub Releases | AppImage / Flatpak / deb packages |
-| **macOS** | GitHub Releases | Apple Silicon & Intel — Universal (.zip) |
-| **Android App** | MELOFY-Native | Upstream mobile client for Android devices |
 
 ### Quick Setup
 
@@ -132,25 +125,7 @@ MELOFY is built for **infinite customization** through its plugin and theme ecos
 
 ---
 
-## Building from Source
 
-### Prerequisites
-- **Rust:** Stable toolchain via [rustup](https://rustup.rs/)
-- **Bun:** Latest version via [bun.sh](https://bun.sh/)
-- **System Dependencies:** Visual Studio C++ Build Tools (Windows), `libwebkit2gtk-4.1-dev` & `libmpv-dev` (Linux), or Xcode Command Line Tools (macOS)
-
-### Build Instructions
-
-```bash
-# Clone your fork of the repository, then enter its folder
-git clone <your-fork-url>
-cd <fork-folder>
-
-# Install frontend dependencies
-bun install --frozen-lockfile
-
-# Build release bundle for your platform
-bun run tauri build
 ```
 
 > [!TIP]
@@ -193,9 +168,6 @@ MELOFY is made possible thanks to these open-source projects:
 
 ---
 
-## Contributors
-
-MELOFY wouldn't be possible without our incredible community of contributors. Thank you for making it better every day!
 
 ---
 
