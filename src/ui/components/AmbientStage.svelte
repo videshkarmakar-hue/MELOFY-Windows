@@ -97,7 +97,7 @@
         : 'none'
   );
 
-  let cachedThemeBase = '#0e0e0e';
+  let cachedThemeBase = '#02060e';
 
   $effect(() => {
     const el = canvasEl;
@@ -105,7 +105,7 @@
     void settingsStore.customThemeBase;
     if (!el) return;
     const readVeil = () => {
-      const next = getComputedStyle(el).getPropertyValue('--lw-glass-veil').trim() || '#0e0e0e';
+      const next = getComputedStyle(el).getPropertyValue('--lw-glass-veil').trim() || '#02060e';
       if (next !== cachedThemeBase) {
         cachedThemeBase = next;
         paint();
@@ -222,7 +222,7 @@
 <style>
   /* Flutter shows a dark box while the first cover bakes. */
   .apple {
-    background: #0b0d11;
+    background: var(--lw-bg-deep, #010308);
   }
 
   /* Fine grain so the dark gradients don't band into visible steps. */

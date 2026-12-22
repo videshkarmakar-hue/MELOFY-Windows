@@ -139,7 +139,7 @@
       paletteTokens['--lw-bg-elevated'] ??
       paletteTokens['--lw-surface'] ??
       fallbackSwatch?.[1];
-    const text = paletteTokens['--lw-text-primary'] ?? '#f5f4f0';
+    const text = paletteTokens['--lw-text-primary'] ?? '#f2f5fa';
     const accent = paletteTokens['--lw-accent'] ?? fallbackSwatch?.[2];
     const chips: Array<{ label: string; token: string; value: string }> = [];
     if (primary) chips.push({ label: 'Primary', token: '--lw-bg', value: primary });

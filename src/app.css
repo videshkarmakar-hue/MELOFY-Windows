@@ -74,39 +74,39 @@
 
 :root {
   color-scheme: dark;
-  /* Accent used as TEXT/ICON colour. Same as the accent on dark surfaces; darkened in the
-     light theme so light accents (yellow, orange, white-ish) stay readable on white. */
-  --lw-accent-ink: var(--lw-accent);
+  /* Accent used as TEXT/ICON colour. On dark surfaces the crimson is lifted toward white
+     so it keeps 4.5:1 contrast; the light theme darkens it instead. */
+  --lw-accent-ink: color-mix(in srgb, var(--lw-accent) 65%, #ffffff);
   zoom: var(--lw-ui-scale, 1);
   
-  /* Neutral Graphite Midnight — matches MELOFY tokens.dart */
-  --lw-bg: #0e0e0e;
-  --lw-glass-veil: #0e0e0e;
-  --lw-bg-deep: #0a0a0a;
-  --lw-surface: #161616;
-  --lw-surface-raised: #1e1e1e;
-  --lw-surface-overlay: #262626;
-  --lw-panel-translucent: rgba(22, 22, 22, 0.88);
-  --lw-dock-translucent: rgba(20, 20, 20, 0.94);
-  --lw-rail-translucent: rgba(14, 14, 14, 0.90);
+  /* Obsidian night: ink #02060E ramp with one crimson signal #C50337. */
+  --lw-bg: #02060e;
+  --lw-glass-veil: #02060e;
+  --lw-bg-deep: #010308;
+  --lw-surface: #070d19;
+  --lw-surface-raised: #0c1524;
+  --lw-surface-overlay: #132033;
+  --lw-panel-translucent: rgba(7, 13, 25, 0.88);
+  --lw-dock-translucent: rgba(5, 10, 20, 0.94);
+  --lw-rail-translucent: rgba(3, 8, 16, 0.90);
   --lw-bg-base: var(--lw-bg);
   --lw-bg-elevated: var(--lw-surface-raised);
 
-  --lw-outline: #2b2b2b;
-  --lw-outline-soft: #1f1f1f;
-  --lw-divider: #1f1f1f;
+  --lw-outline: #1b2a40;
+  --lw-outline-soft: #111c2d;
+  --lw-divider: #111c2d;
 
-  --lw-text-primary: #f5f4f0;
-  --lw-text-secondary: #a8a6a0;
-  --lw-text-tertiary: #8a8880;
+  --lw-text-primary: #f2f5fa;
+  --lw-text-secondary: #a3b0c2;
+  --lw-text-tertiary: #7c8a9e;
 
-  --lw-accent: #f5f4f0;
-  --lw-on-accent: #000000;
-  --lw-accent-subtle: rgba(245, 244, 240, 0.14);
-  --lw-focus-ring: color-mix(in srgb, var(--lw-accent) 85%, transparent);
+  --lw-accent: #c50337;
+  --lw-on-accent: #ffffff;
+  --lw-accent-subtle: rgba(197, 3, 55, 0.16);
+  --lw-focus-ring: color-mix(in srgb, var(--lw-accent-ink) 85%, transparent);
   
-  --lw-wash-hover: rgba(255, 255, 255, 0.07);
-  --lw-wash-pressed: rgba(255, 255, 255, 0.12);
+  --lw-wash-hover: rgba(163, 192, 255, 0.08);
+  --lw-wash-pressed: rgba(163, 192, 255, 0.14);
 
   /* Fluent control/card resources (what the Flutter app's fluent_ui controls draw): faint fills,
      a barely-there stroke with a slightly stronger bottom edge, and a dark card edge. */
@@ -168,25 +168,25 @@
   --lw-bg: #000000;
   --lw-glass-veil: #000000;
   --lw-bg-deep: #000000;
-  --lw-surface: #0a0a0a;
-  --lw-surface-raised: #111111;
-  --lw-surface-overlay: #1a1a1a;
+  --lw-surface: #050a13;
+  --lw-surface-raised: #0a121f;
+  --lw-surface-overlay: #111b2b;
   --lw-panel-translucent: rgba(0, 0, 0, 0.90);
   --lw-dock-translucent: rgba(0, 0, 0, 0.95);
   --lw-rail-translucent: rgba(0, 0, 0, 0.90);
-  --lw-outline: #333333;
-  --lw-outline-soft: #242424;
-  --lw-divider: #242424;
-  --lw-text-primary: #f5f5f5;
-  --lw-text-secondary: #b8b8b8;
-  --lw-text-tertiary: #969696;
+  --lw-outline: #1e2c42;
+  --lw-outline-soft: #111b2b;
+  --lw-divider: #111b2b;
+  --lw-text-primary: #f2f5fa;
+  --lw-text-secondary: #a3b0c2;
+  --lw-text-tertiary: #7c8a9e;
   --lw-scrollbar-thumb: rgba(255, 255, 255, 0.25);
 }
 
 :root[data-theme="amoled"] {
-  --lw-accent: #ffffff;
-  --lw-on-accent: #000000;
-  --lw-accent-subtle: rgba(255, 255, 255, 0.14);
+  --lw-accent: #c50337;
+  --lw-on-accent: #ffffff;
+  --lw-accent-subtle: rgba(197, 3, 55, 0.16);
 }
 
 :root[data-theme="volt"] {
@@ -222,29 +222,29 @@
   --lw-card-fill-secondary: rgba(246, 246, 246, 0.5);
   --lw-card-stroke: rgba(0, 0, 0, 0.06);
   --lw-accent-ink: color-mix(in oklab, var(--lw-accent) 56%, #000);
-  --lw-accent: #1b1a19;
+  --lw-accent: #c50337;
   --lw-on-accent: #ffffff;
-  --lw-accent-subtle: rgba(27, 26, 25, 0.10);
-  --lw-bg: #f3f3f3;
-  --lw-glass-veil: #f3f3f3;
-  --lw-bg-deep: #ececec;
+  --lw-accent-subtle: rgba(197, 3, 55, 0.10);
+  --lw-bg: #f2f4f8;
+  --lw-glass-veil: #f2f4f8;
+  --lw-bg-deep: #e8ecf2;
   --lw-surface: #ffffff;
   --lw-surface-raised: #ffffff;
-  --lw-surface-overlay: #edebe9;
+  --lw-surface-overlay: #e6ebf2;
   --lw-panel-translucent: rgba(255, 255, 255, 0.90);
   --lw-dock-translucent: rgba(255, 255, 255, 0.94);
-  --lw-rail-translucent: rgba(236, 236, 236, 0.92);
+  --lw-rail-translucent: rgba(232, 236, 242, 0.92);
   
-  --lw-outline: #e1dfdd;
-  --lw-outline-soft: #edebe9;
-  --lw-divider: rgba(0, 0, 0, 0.10);
+  --lw-outline: #d5dce8;
+  --lw-outline-soft: #e4e9f1;
+  --lw-divider: rgba(2, 6, 14, 0.10);
   
-  --lw-text-primary: #1b1a19;
-  --lw-text-secondary: #605e5c;
-  --lw-text-tertiary: #74726f;
+  --lw-text-primary: #0b1220;
+  --lw-text-secondary: #46536a;
+  --lw-text-tertiary: #647085;
   
-  --lw-wash-hover: rgba(0, 0, 0, 0.07);
-  --lw-wash-pressed: rgba(0, 0, 0, 0.12);
+  --lw-wash-hover: rgba(2, 6, 14, 0.07);
+  --lw-wash-pressed: rgba(2, 6, 14, 0.12);
   
   --lw-shadow-lift: 0 6px 16px rgba(0, 0, 0, 0.18);
   --lw-shadow-artwork: 0 10px 24px rgba(0, 0, 0, 0.16);
@@ -281,14 +281,15 @@
    themes Now Playing switches to the dark theme's ink. */
 :root[data-theme="light"] .lw-dark-stage {
   color-scheme: dark;
-  --lw-text-primary: #f5f4f0;
-  --lw-text-secondary: #a8a6a0;
-  --lw-text-tertiary: #8a8880;
-  --lw-wash-hover: rgba(255, 255, 255, 0.07);
-  --lw-wash-pressed: rgba(255, 255, 255, 0.12);
-  --lw-glass-veil: #0e0e0e;
+  --lw-accent-ink: color-mix(in srgb, var(--lw-accent) 65%, #ffffff);
+  --lw-text-primary: #f2f5fa;
+  --lw-text-secondary: #a3b0c2;
+  --lw-text-tertiary: #7c8a9e;
+  --lw-wash-hover: rgba(163, 192, 255, 0.08);
+  --lw-wash-pressed: rgba(163, 192, 255, 0.14);
+  --lw-glass-veil: #02060e;
   --lw-surface: rgba(255, 255, 255, 0.06);
-  --lw-surface-raised: #1e1e1e;
+  --lw-surface-raised: #0c1524;
   --lw-surface-overlay: rgba(255, 255, 255, 0.09);
   --lw-outline: rgba(255, 255, 255, 0.16);
   --lw-outline-soft: rgba(255, 255, 255, 0.08);
@@ -301,7 +302,7 @@
 
 :root[data-theme="light"]:is([data-haze-material="solid"]:not([data-glass="true"]), [data-performance="true"], [data-platform="linux"]) .lw-dark-stage {
   --lw-panel-translucent: var(--lw-surface-raised);
-  --lw-dock-translucent: #161616;
+  --lw-dock-translucent: #070d19;
 }
 
 :root[data-theme="light"][data-glass="true"] {
@@ -537,14 +538,14 @@
      colours behind glow through; the tint stays dense enough that text over busy artwork is
      still readable. A faint top highlight gives the glass edge. */
   :root {
-    --lw-acrylic-tint: rgb(22 22 28 / 72%);
+    --lw-acrylic-tint: rgb(7 13 25 / 76%);
     --lw-acrylic-edge: rgb(255 255 255 / 14%);
     --lw-acrylic-sheen: linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 0%) 44%);
     --lw-acrylic-filter: blur(36px) saturate(1.8) brightness(0.92);
   }
 
   :root[data-glass="true"] {
-    --lw-acrylic-tint: rgb(16 16 22 / 58%);
+    --lw-acrylic-tint: rgb(4 9 18 / 62%);
     --lw-acrylic-edge: rgb(255 255 255 / 16%);
   }
 

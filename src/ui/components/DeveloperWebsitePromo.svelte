@@ -347,7 +347,7 @@
     overflow: hidden;
     border-radius: 18px;
     border: 1px solid color-mix(in srgb, var(--lw-outline) 70%, transparent);
-    background: var(--lw-bg-deep, #0a0a0a);
+    background: var(--lw-bg-deep, #010308);
     aspect-ratio: 1106 / 622;
   }
 

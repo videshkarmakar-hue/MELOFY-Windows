@@ -121,11 +121,11 @@
   .np-mini-fullbleed {
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, #1a1d26 54%, var(--lw-accent)) 0%,
-      color-mix(in srgb, #181b24 68%, var(--lw-accent)) 34%,
-      color-mix(in srgb, #141720 85%, var(--lw-accent)) 58%,
-      #12151e 82%,
-      #10131b 100%
+      color-mix(in srgb, #132033 54%, var(--lw-accent)) 0%,
+      color-mix(in srgb, #0c1524 68%, var(--lw-accent)) 34%,
+      color-mix(in srgb, #070d19 85%, var(--lw-accent)) 58%,
+      #02060e 82%,
+      #010308 100%
     );
   }
 
@@ -141,24 +141,24 @@
   .np-mini-minimal {
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, #1a1e28 84%, var(--lw-accent)) 0%,
-      #12151e 100%
+      color-mix(in srgb, #132033 84%, var(--lw-accent)) 0%,
+      #02060e 100%
     );
   }
 
   .np-mini-old {
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, #1b1e2a 86%, var(--lw-accent)) 0%,
-      #11141c 100%
+      color-mix(in srgb, #132033 86%, var(--lw-accent)) 0%,
+      #010308 100%
     );
   }
 
   .np-mini-cover {
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, #2a2f3d 58%, var(--lw-accent)) 0%,
-      color-mix(in srgb, #1e222e 84%, var(--lw-accent)) 100%
+      color-mix(in srgb, #1b2a40 58%, var(--lw-accent)) 0%,
+      color-mix(in srgb, #0c1524 84%, var(--lw-accent)) 100%
     );
   }
 

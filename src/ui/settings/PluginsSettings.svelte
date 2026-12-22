@@ -639,27 +639,12 @@
     color: var(--lw-text-secondary);
   }
 
-  .badge-palette {
-    border-color: color-mix(in srgb, #ec4899 36%, transparent);
-    background: color-mix(in srgb, #ec4899 14%, var(--lw-surface-raised));
-    color: color-mix(in srgb, #ec4899 72%, var(--lw-text-primary));
-  }
-
-  .badge-theme {
-    border-color: color-mix(in srgb, #8b5cf6 36%, transparent);
-    background: color-mix(in srgb, #8b5cf6 14%, var(--lw-surface-raised));
-    color: color-mix(in srgb, #8b5cf6 72%, var(--lw-text-primary));
-  }
-
-  .badge-snippet {
-    border-color: color-mix(in srgb, #06b6d4 36%, transparent);
-    background: color-mix(in srgb, #06b6d4 14%, var(--lw-surface-raised));
-    color: color-mix(in srgb, #06b6d4 72%, var(--lw-text-primary));
-  }
-
+  .badge-palette,
+  .badge-theme,
+  .badge-snippet,
   .badge-widget {
-    border-color: color-mix(in srgb, #f59e0b 36%, transparent);
-    background: color-mix(in srgb, #f59e0b 14%, var(--lw-surface-raised));
-    color: color-mix(in srgb, #f59e0b 72%, var(--lw-text-primary));
+    border-color: var(--lw-outline-soft);
+    background: transparent;
+    color: var(--lw-text-secondary);
   }
 </style>

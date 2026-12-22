@@ -922,7 +922,7 @@ impl Prefs {
     }
 
     pub fn custom_theme_base(&self) -> i64 {
-        self.get_int("lw_custom_theme_base").unwrap_or(0xFF1A2A44)
+        self.get_int("lw_custom_theme_base").unwrap_or(0xFF02060E)
     }
 
     pub fn set_custom_theme_base(&self, v: i64) {
@@ -931,7 +931,7 @@ impl Prefs {
 
     pub fn accent_mode(&self) -> String {
         self.get_string("lw_accent_mode")
-            .unwrap_or_else(|| "manual".to_string())
+            .unwrap_or_else(|| "melofy".to_string())
     }
 
     pub fn set_accent_mode(&self, v: &str) {
@@ -939,7 +939,7 @@ impl Prefs {
     }
 
     pub fn accent_color(&self) -> i64 {
-        self.get_int("lw_accent").unwrap_or(0xFFE03030)
+        self.get_int("lw_accent").unwrap_or(0xFFC50337)
     }
 
     pub fn set_accent_color(&self, v: i64) {
@@ -993,7 +993,7 @@ impl Prefs {
         let v = self
             .get_string("lw_accent_source")
             .or_else(|| self.get_string("lw_accent_mode"))
-            .unwrap_or_else(|| "custom".to_string());
+            .unwrap_or_else(|| "melofy".to_string());
         if v == "manual" {
             "custom".to_string()
         } else {

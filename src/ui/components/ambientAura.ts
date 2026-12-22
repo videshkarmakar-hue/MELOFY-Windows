@@ -15,10 +15,10 @@ export interface AuraPalette {
 }
 
 export const AURA_FALLBACK: AuraPalette = {
-  primary: '#8A4A28',
-  vibrant: '#C45A1A',
-  darkMuted: '#3A2418',
-  light: '#E0A060',
+  primary: '#7A1230',
+  vibrant: '#C50337',
+  darkMuted: '#2A0A1A',
+  light: '#E39AAE',
 };
 
 export interface AuraTextures {
@@ -338,7 +338,7 @@ export function paintAura(
   }
 
   if (mode === 'apple') {
-    ctx.fillStyle = mixHex('#05070B', palette.darkMuted, 0.65);
+    ctx.fillStyle = mixHex('#02060E', palette.darkMuted, 0.65);
     ctx.fillRect(0, 0, w, h);
     if (!textures) return;
     drawRotated(ctx, textures.appleBase, w * 0.5, h * 0.5, maxDim * 1.7, phase * 0.08, 0.92);
@@ -361,7 +361,7 @@ export function paintAura(
 
   // Tonal: one dominant hue, deep and low-contrast, light source upper left, fading down.
   const tint = mixHex(palette.darkMuted, palette.primary, 0.55);
-  ctx.fillStyle = mixHex('#05070B', tint, 0.5);
+  ctx.fillStyle = mixHex('#02060E', tint, 0.5);
   ctx.fillRect(0, 0, w, h);
   if (textures) {
     drawRotated(ctx, textures.tonalBase, w * 0.5, h * 0.42, maxDim * 2.3, phase * 0.1, 0.62);

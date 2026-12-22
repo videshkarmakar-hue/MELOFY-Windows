@@ -2,13 +2,12 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import { fade } from 'svelte/transition';
   import { router } from '$src/app/router.svelte';
-  import { resolveAccent } from '$src/features/settings/accent.svelte';
   import { artworkPalette } from '$src/features/settings/artworkPalette.svelte';
   import { sizedArtworkUrl } from '$src/lib/artworkUrl';
   import { pluginManager } from '$src/lib/plugins/pluginManager.svelte';
   import { playerStore } from '$src/state/player.svelte';
   import { settingsStore } from '$src/state/settings.svelte';
-  import { glassDim, glassTone, isLightBase } from '$src/ui/theme/tokens';
+  import { glassDim, isLightBase } from '$src/ui/theme/tokens';
 
   // Mirrors lib/ui/components/glass_stage.dart + shaders/glass_stage.frag, one CSS layer per
   // shader step: cover (saturation, dim) → theme tint → dock shade → vignette → sheen → dither.
@@ -40,7 +39,6 @@
   let dim = $derived(light ? 1 : glassDim(artworkPalette.primary) * flavor[2]);
   let tint = $derived(light ? 0.74 : flavor[1]);
   let sheen = $derived(light ? 0.35 : 0.03);
-  let glow = $derived(glassTone(resolveAccent().color, light));
   let fadeDuration = $derived(settingsStore.reduceMotion || prefersReducedMotion.current ? 0 : 450);
 </script>
 
@@ -66,10 +64,11 @@
         </div>
       {/key}
     {:else}
+      <!-- Nothing playing: stay on the ink page so the chrome stays quiet; the accent is kept for controls. -->
       <div
         class="layer"
         transition:fade={{ duration: fadeDuration }}
-        style:background="linear-gradient(180deg, color-mix(in srgb, {glow} 78%, var(--lw-glass-veil)) 0%, var(--lw-glass-veil) 100%)"
+        style:background="linear-gradient(180deg, color-mix(in srgb, var(--lw-surface-overlay) 55%, var(--lw-glass-veil)) 0%, var(--lw-glass-veil) 72%)"
       ></div>
     {/if}
     {#if !light}

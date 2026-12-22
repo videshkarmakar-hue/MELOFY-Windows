@@ -47,10 +47,6 @@
     <div class="flex flex-col gap-5 lg:flex-row lg:items-center">
       <div class="flex min-w-0 flex-[58] items-center gap-5">
         <div class="relative h-[148px] w-[148px] shrink-0 sm:h-[168px] sm:w-[168px]">
-          <div
-            class="pointer-events-none absolute -inset-16 rounded-full opacity-30 blur-3xl"
-            style:background="radial-gradient(circle, var(--lw-accent) 0%, transparent 70%)"
-          ></div>
           <div class="relative h-full w-full overflow-hidden rounded-[12px] shadow-[var(--lw-shadow-artwork)]">
             <Artwork
               src={track.artworkUrl}

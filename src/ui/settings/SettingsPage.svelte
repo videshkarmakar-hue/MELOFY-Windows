@@ -130,9 +130,9 @@
   ];
 
   const ACCENT_PRESETS = [
-    '#F5F4F0',
+    '#C50337',
+    '#F2F5FA',
     '#4CC2FF',
-    '#E03030',
     '#7C4DFF',
     '#2196C6',
     '#6B9E6B',
@@ -261,7 +261,7 @@
       case 'custom':
         return `Custom colour · ${hex}`;
       case 'melofy':
-        return `MELOFY neutral · ${hex}`;
+        return `MELOFY crimson · ${hex}`;
       case 'system':
         return accentRes.resolved
           ? `Desktop accent · ${hex}`
@@ -1566,7 +1566,7 @@
               value={settingsStore.accentSource}
               options={[
                 { value: 'custom', label: 'Custom colour' },
-                { value: 'melofy', label: 'MELOFY neutral' },
+                { value: 'melofy', label: 'MELOFY crimson' },
                 { value: 'system', label: 'System accent' },
                 { value: 'artwork', label: 'Artwork tint' },
               ]}

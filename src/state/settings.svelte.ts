@@ -45,15 +45,15 @@ function argbIntToHex(v: unknown): string | null {
 export function hexToArgbInt(hex: string): number {
   const clean = hex.replace('#', '').trim();
   const parsed = Number.parseInt(clean.slice(0, 6), 16);
-  if (!Number.isFinite(parsed)) return 0xfff5f4f0;
+  if (!Number.isFinite(parsed)) return 0xffc50337;
   return 0xff000000 + parsed;
 }
 
 class SettingsStore {
   themeMode = $state<ThemeMode>('dark');
   amoled = $state(false);
-  customThemeBase = $state('#1A2A44');
-  accentColor = $state('#F5F4F0');
+  customThemeBase = $state('#02060E');
+  accentColor = $state('#C50337');
   accentSource = $state<AccentSource>('melofy');
   hazeMaterial = $state<HazeMaterial>('automatic');
   hazeIntensity = $state<HazeIntensity>('medium');

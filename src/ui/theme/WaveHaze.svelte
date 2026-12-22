@@ -60,7 +60,7 @@
     border-radius: inherit;
     background:
       linear-gradient(var(--lw-panel-translucent), var(--lw-panel-translucent)),
-      var(--lw-bg-deep, #0b0b0f);
+      var(--lw-bg-deep, #010308);
     pointer-events: none;
   }
 </style>

@@ -283,7 +283,7 @@
 <style>
   .app-enter {
     height: 100%;
-    animation: appEnter 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: appEnter 700ms cubic-bezier(0.22, 1, 0.36, 1) 80ms backwards;
   }
 
   .splash-overlay {
@@ -295,23 +295,23 @@
   @keyframes appEnter {
     from {
       opacity: 0;
-      transform: translate3d(0, 22px, 0) scale(0.995);
-      filter: blur(6px);
+      transform: translate3d(0, 16px, 0);
     }
     to {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-      filter: blur(0);
+      transform: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .app-enter {
       animation-duration: 60ms;
+      animation-delay: 0ms;
     }
   }
 
   :global(:root[data-reduced-motion]) .app-enter {
     animation-duration: 60ms;
+    animation-delay: 0ms;
   }
 </style>

@@ -20,7 +20,7 @@
   let hue = $state(0);
   let sat = $state(1);
   let val = $state(1);
-  let hexDraft = $state('#F5F4F0');
+  let hexDraft = $state('#C50337');
   let draggingSv = $state(false);
   let draggingHue = $state(false);
 
@@ -78,7 +78,7 @@
   $effect(() => {
     if (!dialogEl) return;
     if (open && !dialogEl.open) {
-      const [h, s, v] = hexToHsv(initialColor || '#F5F4F0');
+      const [h, s, v] = hexToHsv(initialColor || '#C50337');
       hue = h;
       sat = s;
       val = v;
@@ -241,7 +241,7 @@
         oninput={onHexInput}
         ariaLabel="Hex colour code"
         autofocus
-        placeholder="#F5F4F0"
+        placeholder="#C50337"
         class="font-mono uppercase"
       />
     </div>

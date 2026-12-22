@@ -75,11 +75,11 @@
     width: min(360px, calc(100vw - 32px));
     box-sizing: border-box;
     padding: 14px 16px;
-    border: 1px solid #292b35;
+    border: 1px solid var(--lw-outline);
     border-radius: 14px;
-    background: #12141b;
-    color: #ffffff;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    background: var(--lw-surface-raised);
+    color: var(--lw-text-primary);
+    box-shadow: var(--lw-shadow-modal);
   }
 
   .update-toast-body {
@@ -98,7 +98,7 @@
   .update-toast-body span {
     font-size: 12px;
     line-height: 1.45;
-    color: #a5a8b4;
+    color: var(--lw-text-secondary);
     overflow-wrap: anywhere;
   }
 
@@ -119,14 +119,14 @@
   }
 
   .update-toast-btn.primary {
-    background: #8b7cff;
-    color: #ffffff;
+    background: var(--lw-accent);
+    color: var(--lw-on-accent);
   }
 
   .update-toast-btn.ghost {
     background: transparent;
-    color: #c8cad3;
-    border: 1px solid #2f3240;
+    color: var(--lw-text-primary);
+    border: 1px solid var(--lw-outline);
   }
 
   .update-toast-btn:hover {
@@ -135,6 +135,6 @@
 
   .update-toast-note {
     font-size: 11.5px;
-    color: #a5a8b4;
+    color: var(--lw-text-secondary);
   }
 </style>
