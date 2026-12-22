@@ -1,7 +1,9 @@
 import { getVersion } from '@tauri-apps/api/app';
-import { isTauriRuntime } from '$src/lib/ipc';
+import { relaunch } from '@tauri-apps/plugin-process';
+import { ipcInvokeOrThrow, isTauriRuntime } from '$src/lib/ipc';
 
 export type UpdateCheckState = 'idle' | 'checking' | 'latest' | 'available' | 'error';
+export type UpdateInstallPhase = 'idle' | 'downloading' | 'installing' | 'error';
 
 export interface InstallAsset {
   name: string;
@@ -72,8 +74,10 @@ function extractHighlights(body: unknown): string[] {
 }
 
 function pickInstallAsset(assets: Array<RawAsset>): InstallAsset | null {
+  // Only the NSIS setup .exe can be installed silently (and relaunch with /R).
+  // Never pick the .sig sidecar or an .msi that would open an interactive wizard.
   const pick = assets.find(
-    (a) => typeof a.name === 'string' && /\.(exe|msi|msix|apk)$/i.test(a.name)
+    (a) => typeof a.name === 'string' && /\.exe$/i.test(a.name)
   );
   if (!pick || typeof pick.name !== 'string' || typeof pick.browser_download_url !== 'string') {
     return null;
@@ -142,12 +146,49 @@ class AppUpdateStore {
   status = $state<UpdateCheckState>('idle');
   release = $state<AvailableRelease | null>(null);
   lastCheckedAt = $state<number | null>(readLastChecked());
+  installPhase = $state<UpdateInstallPhase>('idle');
+  installError = $state('');
 
   private inFlight: Promise<void> | null = null;
   private versionLoaded = false;
 
   get hasUpdate(): boolean {
     return this.status === 'available' && this.release !== null;
+  }
+
+  get isInstalling(): boolean {
+    return this.installPhase === 'downloading' || this.installPhase === 'installing';
+  }
+
+  async installAvailable(): Promise<void> {
+    if (this.isInstalling || !isTauriRuntime()) return;
+    const asset = this.release?.asset;
+    if (!asset) return;
+
+    this.installError = '';
+    try {
+      this.installPhase = 'downloading';
+      const path = await ipcInvokeOrThrow<string>('download_update_asset', {
+        url: asset.url,
+        name: asset.name,
+      });
+      if (!path) throw new Error('The update installer could not be downloaded.');
+
+      this.installPhase = 'installing';
+      // Runs the NSIS installer with /S /R: it stops the running app, replaces
+      // the files and launches the new version. If this process is still alive
+      // afterwards, restart it explicitly.
+      await ipcInvokeOrThrow('install_update', { path });
+      await relaunch();
+    } catch (error) {
+      this.installPhase = 'error';
+      this.installError = error instanceof Error ? error.message : String(error);
+    }
+  }
+
+  dismissInstallError() {
+    this.installPhase = 'idle';
+    this.installError = '';
   }
 
   async loadVersion(): Promise<void> {

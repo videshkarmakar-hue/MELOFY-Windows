@@ -44,9 +44,11 @@ pub async fn install_update(path: String) -> Result<(), String> {
         .unwrap_or("")
         .to_ascii_lowercase();
     if ext == "exe" {
-        // NSIS silent install.
+        // NSIS silent install. `/R` makes the installer start MELOFY again once
+        // the files are replaced (the installer stops the running app first).
         let mut cmd = tokio::process::Command::new(&file);
         cmd.arg("/S");
+        cmd.arg("/R");
         let status = cmd
             .status()
             .await
@@ -56,7 +58,7 @@ pub async fn install_update(path: String) -> Result<(), String> {
         }
     } else if ext == "msi" {
         let mut cmd = tokio::process::Command::new("msiexec.exe");
-        cmd.arg("/i").arg(&file);
+        cmd.arg("/i").arg(&file).arg("/qn").arg("/norestart");
         let status = cmd
             .status()
             .await

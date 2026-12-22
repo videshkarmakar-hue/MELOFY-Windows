@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ipcInvoke, ipcInvokeOrThrow, isTauriRuntime } from '$src/lib/ipc';
-  import { relaunch } from '@tauri-apps/plugin-process';
+  import { ipcInvoke, isTauriRuntime } from '$src/lib/ipc';
   import { appUpdate, formatLastChecked } from '$src/state/appUpdate.svelte';
   import { settingsStore } from '$src/state/settings.svelte';
   import Buttons from '$src/ui/components/Buttons.svelte';
@@ -74,6 +73,9 @@
   }
 
   let actionLabel = $derived.by(() => {
+    if (appUpdate.isInstalling) {
+      return appUpdate.installPhase === 'downloading' ? 'Downloading' : 'Installing';
+    }
     switch (checkState) {
       case 'checking':
         return 'Checking';
@@ -88,27 +90,12 @@
     }
   });
 
-  let actionDisabled = $derived(checkState === 'checking');
-
-  async function installAsset() {
-    if (!latest || !latest.asset) return;
-    try {
-      const path = await ipcInvokeOrThrow<string>(
-        'download_update_asset',
-        { url: latest.asset.url, name: latest.asset.name }
-      );
-      if (!path) return;
-      await ipcInvokeOrThrow('install_update', { path });
-      await relaunch();
-    } catch {
-      // The installer may be missing or blocked.
-    }
-  }
+  let actionDisabled = $derived(checkState === 'checking' || appUpdate.isInstalling);
 
   function runAction() {
     if (checkState === 'checking' || actionDisabled) return;
     if (checkState === 'available' && latest && latest.asset) {
-      void installAsset();
+      void appUpdate.installAvailable();
       return;
     }
     void appUpdate.check(true);
@@ -145,10 +132,7 @@
       await appUpdate.loadVersion();
       const stale = !appUpdate.lastCheckedAt || Date.now() - appUpdate.lastCheckedAt > STALE_MS;
       if (appUpdate.status !== 'checking' && stale) await appUpdate.check();
-      // With automatic updates on, a found update installs without a tap.
-      if (autoUpdate && appUpdate.status === 'available' && appUpdate.release?.asset) {
-        void installAsset();
-      }
+      // Never install automatically: the user chooses when to run the installer.
     })();
   });
 </script>
@@ -183,6 +167,12 @@
           <div class="text-[12px] text-[var(--lw-text-secondary)]">
             Direct download: {latest.asset.name}
           </div>
+          {#if appUpdate.installPhase === 'error'}
+            <div class="text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+              Update failed{appUpdate.installError ? `: ${appUpdate.installError}` : ''}. Please try
+              again.
+            </div>
+          {/if}
           {#if latest.highlights.length > 0}
             <div class="text-[12px] font-semibold text-[var(--lw-text-primary)]">
               What is new
