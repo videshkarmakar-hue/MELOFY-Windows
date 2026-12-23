@@ -245,6 +245,18 @@
     pointer-events: none;
   }
 
+  /* Collapsed panel: roomier vertical rhythm, tighter sides, smaller corner glow. */
+  :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-panel {
+    padding: 24px 8px;
+  }
+
+  :global(html [data-lw='sidebar'].rail:not(.expanded)) .ambient-glow {
+    top: -48px;
+    left: -40px;
+    width: 144px;
+    height: 144px;
+  }
+
   .rail-main {
     position: relative;
     z-index: 1;
@@ -257,6 +269,7 @@
 
   /* Brand header ------------------------------------------------------------- */
   .rail-head {
+    position: relative;
     display: flex;
     flex: none;
     align-items: center;
@@ -265,10 +278,16 @@
     padding: 4px;
   }
 
+  /* Collapsed header: just the emblem, centred, with the expand badge overlapped
+     on its lower-right corner. */
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-head {
-    flex-direction: column;
     justify-content: center;
-    gap: 10px;
+    padding: 4px 0;
+  }
+
+  :global(html [data-lw='sidebar'].rail:not(.expanded)) .brand-mark {
+    width: 40px;
+    height: 40px;
   }
 
   .rail-brand {
@@ -377,11 +396,19 @@
     transform: none;
   }
 
+  /* Collapsed: the expand control becomes a badge overlapped on the emblem's corner. */
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-collapse {
-    width: 28px;
-    height: 28px;
-    background: var(--rail-medallion);
-    border: 1px solid rgba(253, 252, 255, 0.1);
+    position: absolute;
+    right: 5px;
+    bottom: -3px;
+    width: 24px;
+    height: 24px;
+    border-color: rgba(253, 252, 255, 0.18);
+    background: linear-gradient(180deg, #1d2b3d, #0b141f);
+    box-shadow:
+      0 0 0 2px rgba(13, 20, 29, 0.95),
+      0 6px 12px -4px rgba(0, 0, 0, 0.8),
+      0 1px 0 0 rgba(255, 255, 255, 0.18) inset;
   }
 
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-collapse:hover {
@@ -440,8 +467,12 @@
   }
 
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-sep {
-    width: 24px;
+    width: 32px;
     margin: 0 auto;
+  }
+
+  :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-group {
+    gap: 8px;
   }
 
   /* Every destination is a full-width pill with a circular icon medallion;
@@ -474,10 +505,28 @@
       transform 220ms var(--rail-spring) !important;
   }
 
+  /* Collapsed destinations are bare 40px icon circles — the medallion dissolves
+     and the pill itself becomes the circle. */
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-item {
+    width: 40px;
+    height: 40px;
     justify-content: center;
     gap: 0;
-    padding: 4px 0;
+    margin: 0 auto;
+    padding: 0;
+    flex: none;
+  }
+
+  :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-medallion {
+    width: auto;
+    height: auto;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-item[data-active='true'] .rail-medallion {
+    border-color: transparent;
+    background: transparent;
   }
 
   .rail-medallion {
@@ -614,8 +663,23 @@
       padding: 3px 12px 3px 3px;
     }
 
+    :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-panel {
+      padding: 14px 8px;
+    }
+
+    :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-group {
+      gap: 5px;
+    }
+
     :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-item {
-      padding: 3px 0;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+    }
+
+    :global(html [data-lw='sidebar'].rail:not(.expanded)) .brand-mark {
+      width: 36px;
+      height: 36px;
     }
 
     .rail-medallion {
