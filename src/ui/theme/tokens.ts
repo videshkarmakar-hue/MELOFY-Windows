@@ -214,8 +214,8 @@ export const WaveRadius = {
 } as const;
 
 export const WaveDensity = {
-  railCollapsed: 84,
-  railExpanded: 268,
+  railCollapsed: 80,
+  railExpanded: 256,
   titleBar: 44,
   dock: 68,
   trackRow: 54,

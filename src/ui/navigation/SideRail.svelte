@@ -27,10 +27,10 @@
     return path;
   });
 
-  // The capsule floats below the title bar. Most themes keep the title bar in normal flow
+  // The panel floats below the title bar. Most themes keep the title bar in normal flow
   // (so the rail already starts under it); a few overlay it as `position: fixed`. Measure the
   // actual overlap instead of guessing, so the brand header can never hide behind the bar.
-  let capsuleEl = $state<HTMLDivElement | null>(null);
+  let capsuleEl = $state<HTMLElement | null>(null);
 
   onMount(() => {
     let raf = 0;
@@ -76,31 +76,11 @@
 </script>
 
 <WaveHaze level="l1" enableBlur={false} dataLw="sidebar" class="rail {expanded ? 'expanded' : ''}">
-  <div class="rail-capsule" bind:this={capsuleEl}>
-    <span class="capsule-sheen" aria-hidden="true"></span>
-    <nav class="rail-nav" aria-label="Primary navigation">
-      {#snippet navItem(route: string, label: string, icon: WaveIconName, active: boolean)}
-        <button
-          type="button"
-          data-lw="sidebar-item"
-          data-active={active}
-          aria-current={active ? 'page' : undefined}
-          aria-label={label}
-          use:waveTooltip={expanded ? null : label}
-          onclick={() => router.navigate(route)}
-          class="rail-item"
-        >
-          <span class="rail-glow" aria-hidden="true"></span>
-          <span class="rail-icon"><WaveIcon name={icon} size={21} /></span>
-          <span class="rail-label">{label}</span>
-        </button>
-      {/snippet}
+  <aside class="rail-panel" bind:this={capsuleEl} aria-label="MELOFY Side Navigation">
+    <div class="ambient-glow" aria-hidden="true"></div>
 
-      {#snippet destination(item: NavDestination)}
-        {@render navItem(item.route, t(item.labelKey, item.fallbackLabel), item.icon, activePath === item.route || activePath.startsWith(`${item.route}/`))}
-      {/snippet}
-
-      <div class="rail-head">
+    <div class="rail-main">
+      <header class="rail-head">
         <button
           type="button"
           class="rail-brand"
@@ -109,12 +89,9 @@
           onclick={() => router.navigate('/home')}
         >
           <span class="brand-mark">
-            <img src="/melofy-logo.png" alt="" width="32" height="32" draggable="false" />
+            <img src="/melofy-logo.png" alt="" width="36" height="36" draggable="false" />
           </span>
-          <span class="brand-copy">
-            <span class="brand-word">MELOFY</span>
-            <span class="brand-sub">Music</span>
-          </span>
+          <span class="brand-word">MELOFY</span>
         </button>
         <button
           type="button"
@@ -124,65 +101,86 @@
           use:waveTooltip={expanded ? null : 'Expand navigation'}
           onclick={() => windowState.toggleRail()}
         >
-          <WaveIcon name={expanded ? 'chevronLeft' : 'chevronRight'} size={14} />
+          <span class="collapse-icon"><WaveIcon name={expanded ? 'chevronLeft' : 'chevronRight'} size={15} /></span>
         </button>
-      </div>
+      </header>
 
-      <div class="rail-scroll" use:waveSmoothScroll={{ axis: 'y' }}>
-        <div class="rail-group">
-          {#each top as item (item.id)}{@render destination(item)}{/each}
-        </div>
-
-        <div class="rail-sep" aria-hidden="true"></div>
-
-        <div class="rail-group">
-          {#each listen as item (item.id)}{@render destination(item)}{/each}
-        </div>
-
-        <div class="rail-sep" aria-hidden="true"></div>
-
-        <div class="rail-group">
-          {#each collection as item (item.id)}{@render destination(item)}{/each}
-          {#each offline as item (item.id)}{@render destination(item)}{/each}
-        </div>
-
-        {#if uiSlots.sidebarItems.length}
-          <div class="rail-sep" aria-hidden="true"></div>
+      <nav class="rail-scroll" aria-label="Primary Menu" use:waveSmoothScroll={{ axis: 'y' }}>
+        <div class="rail-stack">
           <div class="rail-group">
-            {#each uiSlots.sidebarItems as slot (slot.id)}
-              {@render navItem(slot.route, slot.label, (slot.icon as WaveIconName) || 'plugin', router.path === slot.route)}
-            {/each}
+            {#each top as item (item.id)}{@render destination(item)}{/each}
           </div>
-        {/if}
 
-        <div class="rail-signal" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
-      </div>
+          <div class="rail-sep" aria-hidden="true"></div>
 
-      <div class="rail-foot">
-        <div class="rail-group">
-          {#each system as item (item.id)}{@render destination(item)}{/each}
+          <ul class="rail-group">
+            {#each listen as item (item.id)}<li>{@render destination(item)}</li>{/each}
+          </ul>
+
+          <div class="rail-sep" aria-hidden="true"></div>
+
+          <ul class="rail-group">
+            {#each collection as item (item.id)}<li>{@render destination(item)}</li>{/each}
+            {#each offline as item (item.id)}<li>{@render destination(item)}</li>{/each}
+          </ul>
+
+          {#if uiSlots.sidebarItems.length}
+            <div class="rail-sep" aria-hidden="true"></div>
+            <ul class="rail-group">
+              {#each uiSlots.sidebarItems as slot (slot.id)}
+                <li>{@render navItem(slot.route, slot.label, (slot.icon as WaveIconName) || 'plugin', router.path === slot.route)}</li>
+              {/each}
+            </ul>
+          {/if}
         </div>
+      </nav>
+    </div>
+
+    <footer class="rail-foot">
+      <div class="rail-wave" aria-hidden="true">
+        <span></span><span></span><span class="wave-hot"></span><span></span><span></span>
       </div>
-    </nav>
-  </div>
+      <div class="rail-sep" aria-hidden="true"></div>
+      <ul class="rail-group">
+        {#each system as item (item.id)}<li>{@render destination(item)}</li>{/each}
+      </ul>
+    </footer>
+  </aside>
 </WaveHaze>
 
+{#snippet navItem(route: string, label: string, icon: WaveIconName, active: boolean)}
+  <button
+    type="button"
+    data-lw="sidebar-item"
+    data-active={active}
+    aria-current={active ? 'page' : undefined}
+    aria-label={label}
+    use:waveTooltip={expanded ? null : label}
+    onclick={() => router.navigate(route)}
+    class="rail-item"
+  >
+    <span class="rail-medallion"><WaveIcon name={icon} size={17} /></span>
+    <span class="rail-label">{label}</span>
+  </button>
+{/snippet}
+
+{#snippet destination(item: NavDestination)}
+  {@render navItem(item.route, t(item.labelKey, item.fallbackLabel), item.icon, activePath === item.route || activePath.startsWith(`${item.route}/`))}
+{/snippet}
+
 <style>
-  /* The rail carries its own palette — deep navy glass and a crimson accent — so the capsule
-     reads the same under every app theme. Plugin themes style [data-lw="sidebar"] and
-     [data-lw="sidebar-item"] with !important, so overrides below are scoped and weighted. */
+  /* MELOFY side rail: frosted obsidian panel, crimson accent.
+     Plugin themes style [data-lw="sidebar"] / [data-lw="sidebar-item"] with !important,
+     so every override here is scoped under the rail and weighted to win. */
   :global(html [data-lw='sidebar'].rail) {
-    --rail-bg: #02060e;
-    --rail-bg-lift: #0b1730;
     --rail-accent: #c50337;
-    --rail-accent-hi: #e60a46;
-    --rail-accent-lo: #93022a;
-    --rail-ink: #f5f8fd;
-    --rail-ink-dim: rgba(190, 204, 226, 0.82);
-    --rail-line: rgba(158, 184, 228, 0.16);
-    --rail-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --rail-panel: rgba(22, 28, 37, 0.85);
+    --rail-ink: #ebf1fe;
+    --rail-ink-dim: #a5abb8;
+    --rail-line: rgba(46, 48, 53, 0.55);
+    --rail-hover: rgba(42, 49, 59, 0.5);
+    --rail-medallion: rgba(2, 6, 14, 0.6);
+    --rail-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
     flex: 0 0 var(--lw-shell-rail-width);
     width: var(--lw-shell-rail-width);
@@ -197,246 +195,212 @@
     backdrop-filter: none !important;
     box-sizing: border-box;
     transition:
-      flex-basis 220ms var(--ease-wave),
-      width 220ms var(--ease-wave),
+      flex-basis 260ms var(--rail-spring),
+      width 260ms var(--rail-spring),
       padding-top 220ms var(--ease-wave);
   }
 
-  .rail-capsule {
+  .rail-panel {
     position: relative;
     display: flex;
     height: 100%;
     width: 100%;
     min-height: 0;
+    flex-direction: column;
+    gap: 16px;
     overflow: hidden;
-    border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background:
-      radial-gradient(125% 34% at 50% -4%, rgba(197, 3, 55, 0.42), rgba(197, 3, 55, 0) 70%),
-      radial-gradient(110% 42% at 50% 108%, rgba(28, 62, 128, 0.36), rgba(28, 62, 128, 0) 72%),
-      linear-gradient(180deg, rgba(11, 24, 48, 0.86) 0%, rgba(4, 11, 25, 0.9) 42%, rgba(2, 6, 14, 0.95) 100%);
-    -webkit-backdrop-filter: blur(26px) saturate(1.65);
-    backdrop-filter: blur(26px) saturate(1.65);
+    border-radius: 24px;
+    border: 1px solid rgba(253, 252, 255, 0.15);
+    background: var(--rail-panel);
+    -webkit-backdrop-filter: blur(40px) saturate(1.5);
+    backdrop-filter: blur(40px) saturate(1.5);
     box-shadow:
-      0 34px 64px -30px rgba(0, 0, 0, 0.95),
-      0 18px 48px -24px rgba(197, 3, 55, 0.55),
-      0 1px 0 0 rgba(255, 255, 255, 0.17) inset,
-      0 -18px 34px -24px rgba(0, 0, 0, 0.85) inset;
+      0 28px 56px -14px rgba(2, 6, 14, 0.92),
+      inset 0 1px 0 rgba(253, 252, 255, 0.16);
+    padding: 12px;
+    animation: railEnter 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* Top specular edge + vertical glass sheen along the left side. */
-  .rail-capsule::after {
+  @keyframes railEnter {
+    from {
+      opacity: 0;
+      transform: translate3d(-12px, 0, 0) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Soft crimson ambience spilling from the top-left corner of the panel. */
+  .ambient-glow {
     position: absolute;
-    inset: 11px auto 11px 4px;
-    width: 1px;
+    top: -56px;
+    left: -56px;
+    width: 208px;
+    height: 208px;
     border-radius: 999px;
-    background: linear-gradient(
-      180deg,
-      transparent,
-      rgba(255, 255, 255, 0.26) 18%,
-      rgba(255, 255, 255, 0.07) 68%,
-      transparent
-    );
+    background: rgba(197, 3, 55, 0.25);
+    filter: blur(64px);
     pointer-events: none;
-    content: '';
   }
 
-  .capsule-sheen {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 96px;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
-    border-radius: 30px 30px 0 0;
-  }
-
-  .rail-nav {
+  .rail-main {
     position: relative;
     z-index: 1;
     display: flex;
     min-height: 0;
-    width: 100%;
+    flex: 1;
     flex-direction: column;
-    padding: 10px 6px 8px;
+    gap: 12px;
   }
 
   /* Brand header ------------------------------------------------------------- */
   .rail-head {
-    position: relative;
     display: flex;
     flex: none;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    padding: 2px 2px 12px;
+    padding: 4px;
   }
 
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-head {
+    flex-direction: column;
     justify-content: center;
-    padding: 2px 0 12px;
+    gap: 10px;
   }
 
   .rail-brand {
-    display: flex;
+    display: inline-flex;
     min-width: 0;
-    flex: 1;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     padding: 0;
     border: none;
     background: none;
     color: var(--rail-ink);
     cursor: pointer;
+    border-radius: 999px;
   }
 
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-brand {
-    flex: none;
     justify-content: center;
   }
 
   .brand-mark {
-    position: relative;
     display: grid;
-    width: 46px;
-    height: 46px;
+    width: 36px;
+    height: 36px;
     flex: none;
     place-items: center;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background:
-      linear-gradient(155deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.04) 46%, rgba(197, 3, 55, 0.38) 100%),
-      #061024;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #02060e;
     box-shadow:
-      0 12px 24px -12px rgba(197, 3, 55, 0.95),
-      0 6px 14px -8px rgba(0, 0, 0, 0.7),
-      0 1px 0 0 rgba(255, 255, 255, 0.26) inset;
-    transition:
-      transform 260ms var(--rail-spring),
-      box-shadow 220ms ease;
+      0 10px 26px -4px rgba(197, 3, 55, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    transition: transform 220ms var(--rail-spring);
   }
 
   .rail-brand:hover .brand-mark {
-    transform: translateY(-1px) scale(1.04);
-    box-shadow:
-      0 14px 28px -12px rgba(197, 3, 55, 1),
-      0 8px 16px -8px rgba(0, 0, 0, 0.7),
-      0 1px 0 0 rgba(255, 255, 255, 0.32) inset;
-  }
-
-  .rail-brand:active .brand-mark {
-    transform: scale(0.96);
-  }
-
-  .brand-mark img {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    object-fit: cover;
-    pointer-events: none;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-  }
-
-  .brand-copy {
-    display: flex;
-    min-width: 0;
-    max-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3px;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateX(-6px);
-    transition:
-      max-width 220ms var(--ease-wave),
-      opacity 180ms var(--ease-wave),
-      transform 220ms var(--ease-wave);
-  }
-
-  :global(html [data-lw='sidebar'].rail.expanded) .brand-copy {
-    max-width: 150px;
-    opacity: 1;
-    transform: none;
-  }
-
-  .brand-word {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.24em;
-    line-height: 1.1;
-    white-space: nowrap;
-    color: var(--rail-ink);
-  }
-
-  .brand-sub {
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    line-height: 1;
-    white-space: nowrap;
-    color: #ff5b7d;
-  }
-
-  /* Collapse / expand control: a chevron pill at the right of the header when expanded,
-     and a small badge tucked on the logo tile's corner when collapsed. */
-  .rail-collapse {
-    display: grid;
-    width: 28px;
-    height: 28px;
-    flex: none;
-    place-items: center;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
-    color: var(--rail-ink-dim);
-    cursor: pointer;
-    transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease,
-      transform 220ms var(--rail-spring),
-      box-shadow 200ms ease;
-  }
-
-  .rail-collapse:hover {
-    border-color: rgba(255, 255, 255, 0.3);
-    background: linear-gradient(180deg, var(--rail-accent-hi), var(--rail-accent));
-    color: #fff;
-    box-shadow: 0 8px 18px -8px rgba(197, 3, 55, 0.95);
     transform: scale(1.06);
   }
 
-  .rail-collapse:active {
-    transform: scale(0.92);
+  .rail-brand:active .brand-mark {
+    transform: scale(0.95);
   }
 
-  .rail-collapse:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.78);
-    outline-offset: 2px;
+  .brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .brand-word {
+    max-width: 0;
+    overflow: hidden;
+    font-family: var(--lw-font-display);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    color: var(--rail-ink);
+    opacity: 0;
+    transition:
+      max-width 240ms var(--rail-spring),
+      opacity 160ms ease;
+  }
+
+  :global(html [data-lw='sidebar'].rail.expanded) .brand-word {
+    max-width: 150px;
+    opacity: 1;
+  }
+
+  .rail-collapse {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--rail-ink-dim);
+    cursor: pointer;
+    transition:
+      background-color 140ms ease-out,
+      color 140ms ease-out,
+      transform 220ms var(--rail-spring);
+  }
+
+  .rail-collapse:hover {
+    background: var(--rail-hover);
+    color: var(--rail-ink);
+  }
+
+  .rail-collapse:active {
+    transform: scale(0.9);
+  }
+
+  .collapse-icon {
+    display: grid;
+    place-items: center;
+    line-height: 0;
+    transition: transform 260ms var(--rail-spring);
+  }
+
+  :global(html [data-lw='sidebar'].rail.expanded) .collapse-icon {
+    transform: none;
   }
 
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-collapse {
-    position: absolute;
-    right: 2px;
-    bottom: 6px;
-    width: 22px;
-    height: 22px;
-    border-color: rgba(255, 255, 255, 0.2);
-    background: linear-gradient(180deg, #1a3058, #0a1730);
-    box-shadow:
-      0 0 0 2px rgba(4, 11, 25, 0.95),
-      0 6px 12px -4px rgba(0, 0, 0, 0.8),
-      0 1px 0 0 rgba(255, 255, 255, 0.2) inset;
+    width: 28px;
+    height: 28px;
+    background: var(--rail-medallion);
+    border: 1px solid rgba(253, 252, 255, 0.1);
   }
 
-  /* Scrollable destinations -------------------------------------------------- */
+  :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-collapse:hover {
+    background: var(--rail-accent);
+    color: #fff;
+  }
+
+  .rail-brand:focus-visible,
+  .rail-collapse:focus-visible {
+    outline: 2px solid var(--rail-accent);
+    outline-offset: 2px;
+  }
+
+  /* Destinations ------------------------------------------------------------- */
   .rail-scroll {
-    display: flex;
     min-height: 0;
     flex: 1;
-    flex-direction: column;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 2px 0;
     scrollbar-width: none;
     -ms-overflow-style: none;
     will-change: scroll-position;
@@ -446,354 +410,255 @@
     display: none;
   }
 
+  .rail-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
   .rail-group {
     display: flex;
-    flex: none;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail-group li {
+    display: flex;
   }
 
   .rail-sep {
     flex: none;
-    width: 24px;
     height: 1px;
-    margin: 9px auto;
-    border-radius: 1px;
-    background: linear-gradient(90deg, transparent, rgba(152, 180, 226, 0.4), transparent);
+    margin: 0 4px;
+    background: var(--rail-line);
     transition:
       width 240ms var(--ease-wave),
       margin 240ms var(--ease-wave);
   }
 
-  :global(html [data-lw='sidebar'].rail.expanded) .rail-sep {
-    width: auto;
-    margin: 10px 14px;
-    background: linear-gradient(
-      90deg,
-      rgba(152, 180, 226, 0.03),
-      rgba(152, 180, 226, 0.28) 18%,
-      rgba(152, 180, 226, 0.28) 82%,
-      rgba(152, 180, 226, 0.03)
-    );
+  :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-sep {
+    width: 24px;
+    margin: 0 auto;
   }
 
-  /* Quiet signature mark that settles into the open space above the footer. */
-  .rail-signal {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    margin-top: auto;
-    padding: 6px 0 0;
-    opacity: 0.62;
-  }
-
-  .rail-signal span {
-    width: 3px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(178, 200, 238, 0.55), rgba(178, 200, 238, 0.12));
-  }
-
-  .rail-signal span:nth-child(1),
-  .rail-signal span:nth-child(5) {
-    height: 6px;
-  }
-
-  .rail-signal span:nth-child(2),
-  .rail-signal span:nth-child(4) {
-    height: 10px;
-  }
-
-  .rail-signal span:nth-child(3) {
-    height: 16px;
-    background: linear-gradient(180deg, #ff4468, var(--rail-accent));
-    box-shadow: 0 0 10px rgba(197, 3, 55, 0.65);
-  }
-
-  .rail-foot {
-    position: relative;
-    flex: none;
-    margin-top: 4px;
-    padding-top: 10px;
-  }
-
-  .rail-foot::before {
-    position: absolute;
-    top: 0;
-    left: 12px;
-    right: 12px;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      rgba(152, 180, 226, 0.04),
-      rgba(152, 180, 226, 0.26) 22%,
-      rgba(152, 180, 226, 0.26) 78%,
-      rgba(152, 180, 226, 0.04)
-    );
-    content: '';
-  }
-
-  :global(html [data-lw='sidebar'].rail.expanded) .rail-foot::before {
-    left: 14px;
-    right: 14px;
-  }
-
-  /* Destination pills --------------------------------------------------------- */
+  /* Every destination is a full-width pill with a circular icon medallion;
+     collapsed, the pill keeps its place and the medallion centres inside it. */
   .rail-item {
     position: relative;
     display: flex;
-    flex: none;
     width: 100%;
     min-width: 0;
-    height: 44px;
     align-items: center;
     gap: 12px;
-    padding: 0 15px;
-    border: 1px solid transparent;
+    padding: 4px 12px 4px 4px;
+    border: none;
     border-radius: 999px;
     background: transparent;
     color: var(--rail-ink-dim);
     text-align: left;
     cursor: pointer;
-    overflow: hidden;
   }
 
   :global(html [data-lw='sidebar'].rail) .rail-item {
-    border: 1px solid transparent !important;
+    border: none !important;
     border-radius: 999px !important;
     background: transparent !important;
     box-shadow: none !important;
     transition:
-      background-color 180ms ease,
-      border-color 180ms ease,
-      color 180ms ease,
-      box-shadow 240ms ease,
-      transform 260ms var(--rail-spring) !important;
+      background-color 140ms ease-out,
+      color 140ms ease-out,
+      box-shadow 180ms ease-out,
+      transform 220ms var(--rail-spring) !important;
   }
 
   :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-item {
-    width: 46px;
-    height: 46px;
     justify-content: center;
     gap: 0;
-    margin: 0 auto;
-    padding: 0;
+    padding: 4px 0;
   }
 
-  .rail-item:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.78);
-    outline-offset: 2px;
-  }
-
-  .rail-glow {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(75% 60% at 26% 8%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 70%);
-    transition: opacity 220ms ease;
-  }
-
-  .rail-icon {
-    position: relative;
-    z-index: 1;
+  .rail-medallion {
     display: grid;
-    width: 22px;
-    height: 22px;
+    width: 32px;
+    height: 32px;
     flex: none;
     place-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(253, 252, 255, 0.1);
+    background: var(--rail-medallion);
+    color: inherit;
     line-height: 0;
-    opacity: 0.9;
     transition:
-      transform 240ms var(--rail-spring),
-      opacity 180ms ease;
+      background-color 140ms ease-out,
+      border-color 140ms ease-out;
   }
 
   .rail-label {
-    position: relative;
-    z-index: 1;
     min-width: 0;
     max-width: 0;
     overflow: hidden;
     font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.01em;
-    line-height: 1.2;
+    line-height: 18px;
+    letter-spacing: 0.2px;
     white-space: nowrap;
     text-overflow: ellipsis;
     opacity: 0;
-    transform: translateX(calc(-6px * var(--lw-motion-factor)));
     transition:
-      max-width 220ms var(--ease-wave),
-      opacity 160ms var(--ease-wave),
-      transform 220ms var(--ease-wave);
+      max-width 240ms var(--rail-spring),
+      opacity 120ms ease;
   }
 
   :global(html [data-lw='sidebar'].rail.expanded) .rail-label {
     max-width: 170px;
     opacity: 1;
-    transform: none;
   }
 
-  /* Active destination: a glossy crimson pill with a lit rim and a soft neon bloom. */
+  .rail-item:focus-visible {
+    outline: 2px solid var(--rail-accent);
+    outline-offset: 2px;
+  }
+
+  :global(html [data-lw='sidebar'].rail) .rail-item[data-active='true']:focus-visible {
+    outline-color: #fdfcff;
+  }
+
+  /* Active destination: flat crimson pill with the signature crimson glow. */
   :global(html [data-lw='sidebar'].rail) .rail-item[data-active='true'] {
-    border-color: rgba(255, 255, 255, 0.28) !important;
-    background:
-      radial-gradient(120% 95% at 22% 0%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 56%),
-      linear-gradient(180deg, #e30a45 0%, #c50337 54%, #96022b 100%) !important;
+    background: var(--rail-accent) !important;
     color: #fff !important;
     box-shadow:
-      0 0 0 1px rgba(197, 3, 55, 0.5),
-      0 0 24px rgba(197, 3, 55, 0.55),
-      0 12px 28px -10px rgba(197, 3, 55, 0.95),
-      0 1px 0 0 rgba(255, 255, 255, 0.44) inset,
-      0 -10px 16px -10px rgba(72, 0, 18, 0.7) inset !important;
+      0 10px 26px -4px rgba(197, 3, 55, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
   }
 
-  :global(html [data-lw='sidebar'].rail) .rail-item[data-active='true'] .rail-glow {
-    opacity: 1;
-  }
-
-  :global(html [data-lw='sidebar'].rail) .rail-item[data-active='true'] .rail-icon {
-    opacity: 1;
-    filter: drop-shadow(0 2px 5px rgba(64, 0, 16, 0.5));
-  }
-
-  :global(html [data-lw='sidebar'].rail) .rail-item[data-active='true'] .rail-label {
-    font-weight: 700;
-    letter-spacing: 0.015em;
+  :global(html [data-lw='sidebar'].rail) .rail-item[data-active='true'] .rail-medallion {
+    border-color: transparent;
+    background: rgba(255, 255, 255, 0.15);
   }
 
   @media (hover: hover) and (pointer: fine) {
     :global(html [data-lw='sidebar'].rail) .rail-item[data-active='false']:hover {
-      border-color: rgba(255, 255, 255, 0.1) !important;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.045)) !important;
+      background: var(--rail-hover) !important;
       color: var(--rail-ink) !important;
-      box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.1) inset !important;
-    }
-
-    :global(html [data-lw='sidebar'].rail) .rail-item[data-active='false']:hover .rail-icon {
-      opacity: 1;
-      transform: scale(1.08);
     }
 
     :global(html [data-lw='sidebar'].rail) .rail-item[data-active='true']:hover {
-      filter: brightness(1.07) saturate(1.05);
+      filter: brightness(1.06);
     }
   }
 
   :global(html [data-lw='sidebar'].rail) .rail-item:active {
-    transform: scale(0.94);
+    transform: scale(0.97);
   }
 
-  /* Keep every destination visible inside the capsule on shorter windows. */
-  @media (max-height: 790px) {
-    .rail-nav {
-      padding: 9px 6px 8px;
+  /* Footer: acoustic waveform, divider, utility destinations ------------------ */
+  .rail-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rail-wave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 0;
+  }
+
+  .rail-wave span {
+    width: 2px;
+    border-radius: 999px;
+    background: #585f6a;
+  }
+
+  .rail-wave span:nth-child(1),
+  .rail-wave span:nth-child(5) {
+    height: 6px;
+  }
+
+  .rail-wave span:nth-child(2),
+  .rail-wave span:nth-child(4) {
+    height: 10px;
+  }
+
+  .rail-wave span:nth-child(3) {
+    height: 14px;
+  }
+
+  .rail-wave .wave-hot {
+    background: var(--rail-accent);
+  }
+
+  /* Shorter windows: tighten spacing so every destination stays in reach. */
+  @media (max-height: 760px) {
+    .rail-panel {
+      gap: 10px;
+      padding: 10px;
     }
 
-    .rail-head,
-    :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-head {
-      padding-bottom: 10px;
+    .rail-main,
+    .rail-stack,
+    .rail-foot {
+      gap: 8px;
     }
 
-    .rail-group {
-      gap: 4px;
-    }
-
-    .rail-sep {
-      margin: 6px auto;
-    }
-
-    :global(html [data-lw='sidebar'].rail.expanded) .rail-sep {
-      margin: 6px 14px;
-    }
-
-    :global(html [data-lw='sidebar'].rail) .rail-item {
-      height: 38px;
+    .rail-item {
+      padding: 3px 12px 3px 3px;
     }
 
     :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-item {
-      width: 40px;
-      height: 40px;
+      padding: 3px 0;
     }
 
-    .rail-foot {
-      margin-top: 3px;
-      padding-top: 9px;
-    }
-
-    .rail-signal {
-      padding: 6px 0 0;
-    }
-
-    .rail-signal span:nth-child(1),
-    .rail-signal span:nth-child(5) {
-      height: 5px;
-    }
-
-    .rail-signal span:nth-child(2),
-    .rail-signal span:nth-child(4) {
-      height: 8px;
-    }
-
-    .rail-signal span:nth-child(3) {
-      height: 12px;
-    }
-  }
-
-  @media (max-height: 700px) {
-    .rail-signal {
-      display: none;
+    .rail-medallion {
+      width: 30px;
+      height: 30px;
     }
   }
 
   @media (max-height: 640px) {
-    .rail-group {
-      gap: 3px;
-    }
-
-    .rail-sep {
-      margin: 5px auto;
-    }
-
-    :global(html [data-lw='sidebar'].rail.expanded) .rail-sep {
-      margin: 5px 14px;
-    }
-
-    :global(html [data-lw='sidebar'].rail) .rail-item {
-      height: 34px;
-    }
-
-    :global(html [data-lw='sidebar'].rail:not(.expanded)) .rail-item {
-      width: 36px;
-      height: 36px;
+    .rail-wave {
+      display: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .rail-panel {
+      animation: none !important;
+    }
+
     .rail-item,
-    .rail-icon,
     .rail-label,
-    .brand-copy,
-    .rail-collapse,
+    .brand-word,
     .brand-mark,
-    .rail-sep,
-    .rail-glow {
+    .rail-collapse,
+    .collapse-icon,
+    .rail-medallion,
+    .rail-sep {
       transition-duration: 0ms !important;
     }
   }
 
+  :global(:root[data-reduced-motion]) .rail-panel {
+    animation: none !important;
+  }
+
   :global(:root[data-reduced-motion]) .rail-item,
-  :global(:root[data-reduced-motion]) .rail-icon,
   :global(:root[data-reduced-motion]) .rail-label,
-  :global(:root[data-reduced-motion]) .brand-copy,
-  :global(:root[data-reduced-motion]) .rail-collapse,
+  :global(:root[data-reduced-motion]) .brand-word,
   :global(:root[data-reduced-motion]) .brand-mark,
-  :global(:root[data-reduced-motion]) .rail-sep,
-  :global(:root[data-reduced-motion]) .rail-glow {
+  :global(:root[data-reduced-motion]) .rail-collapse,
+  :global(:root[data-reduced-motion]) .collapse-icon,
+  :global(:root[data-reduced-motion]) .rail-medallion,
+  :global(:root[data-reduced-motion]) .rail-sep {
     transition-duration: 0ms !important;
   }
 </style>
