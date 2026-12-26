@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/png" href="/melofy-logo.png" />
+    <!-- Paint the splash background before JS/CSS load, and fetch the logo early. -->
+    <link rel="preload" as="image" href="/melofy-splash-logo.png" />
+    <style>
+      html, body { background: #02060e; margin: 0; }
+    </style>
     <title>MELOFY</title>
   </head>
   <body>
